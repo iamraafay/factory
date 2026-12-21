@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { COMMENT_MARKER } from "./report.js";
+import { markerFromBody } from "./report.js";
 
 export interface GithubContext {
   token: string;
@@ -25,7 +25,8 @@ export async function upsertStickyComment(ctx: GithubContext, body: string): Pro
     "GET",
     `/repos/${ctx.repo}/issues/${ctx.prNumber}/comments?per_page=100`,
   );
-  const existing = comments.find((comment) => (comment.body || "").includes(COMMENT_MARKER));
+  const marker = markerFromBody(body);
+  const existing = comments.find((comment) => (comment.body || "").includes(marker));
   if (existing) {
     await githubJson(ctx, "PATCH", `/repos/${ctx.repo}/issues/comments/${existing.id}`, { body });
     return;

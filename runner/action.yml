@@ -10,6 +10,14 @@ inputs:
     description: Local path to holdout scenarios (CI secret path or demo fixtures)
     required: false
     default: ""
+  scenarios-b64:
+    description: Base64-encoded .tar.gz bundle of hidden scenarios, passed from a GitHub Actions secret
+    required: false
+    default: ""
+  scenarios-subdir:
+    description: Folder inside the scenario source to run (for example http or cli)
+    required: false
+    default: ""
   scenarios-repo:
     description: Private git repo URL that holds hidden scenarios
     required: false
@@ -23,9 +31,13 @@ inputs:
     required: false
     default: ""
   comment:
-    description: Post or update the sticky PR comment
+    description: Post or update the sticky PR comment. Skipped when there is no pull request.
     required: false
     default: "true"
+  comment-key:
+    description: Optional key so several runs in one workflow keep separate sticky comments
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -46,6 +58,9 @@ runs:
         HOLDOUT_READ_TOKEN: ${{ inputs.token }}
         HOLDOUT_REPO: ${{ inputs.scenarios-repo }}
         HOLDOUT_SCENARIOS_PATH: ${{ inputs.scenarios }}
+        HOLDOUT_SCENARIOS_B64: ${{ inputs.scenarios-b64 }}
+        HOLDOUT_SCENARIOS_SUBDIR: ${{ inputs.scenarios-subdir }}
+        HOLDOUT_COMMENT_KEY: ${{ inputs.comment-key }}
         GITHUB_TOKEN: ${{ github.token }}
         HOLDOUT_BASE_REF: ${{ inputs.base }}
       run: |
@@ -67,7 +82,7 @@ runs:
         exit 0
 
     - name: Update sticky PR comment
-      if: ${{ inputs.comment == 'true' }}
+      if: ${{ inputs.comment == 'true' && github.event.pull_request.number != '' }}
       shell: bash
       env:
         GITHUB_TOKEN: ${{ github.token }}

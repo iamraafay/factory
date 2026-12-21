@@ -87,6 +87,9 @@ The runner loads scenarios from either:
 
 - `--scenarios <path>` or `HOLDOUT_SCENARIOS_PATH`
 - `--scenarios-repo <git-url>` or `HOLDOUT_REPO`
+- `HOLDOUT_SCENARIOS_B64`, a base64 `.tar.gz` bundle stored as a GitHub Actions
+  secret, with `--scenarios-subdir <dir>` or `HOLDOUT_SCENARIOS_SUBDIR` to pick
+  a folder inside it (see [docs/holdout-secrets.md](../docs/holdout-secrets.md))
 
 Private repo access uses **only** `HOLDOUT_READ_TOKEN` or `HOLDOUT_DEPLOY_KEY`.
 It never falls back to `GITHUB_TOKEN`, which coding agents often hold.
@@ -114,9 +117,21 @@ secret env values.
     token: ${{ secrets.HOLDOUT_READ_TOKEN }}
 ```
 
-The example workflow in `.github/workflows/holdout-verify.yml` runs on
-`pull_request`, updates one sticky PR comment, and fails the check when any
-scenario fails.
+Secret-based setup, with no separate private repo:
+
+```yaml
+- uses: iamraafay/factory/runner@main
+  with:
+    target: examples/tasks-api
+    scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
+    scenarios-subdir: http
+```
+
+The workflow in `.github/workflows/holdout-verify.yml` runs on `pull_request`,
+`push` to `main`, and `workflow_dispatch`. On pull requests it updates one sticky
+comment per target and fails the check when any scenario fails. Without a pull
+request (push, manual run) it skips commenting cleanly. Setup steps are in
+[docs/holdout-secrets.md](../docs/holdout-secrets.md).
 
 If a PR changes `holdout.config.yml` or workflow files after the gate exists on
 the base branch, the check fails unless a maintainer approved the change

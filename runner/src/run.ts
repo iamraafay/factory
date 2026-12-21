@@ -21,6 +21,8 @@ export interface RunOptions {
   target: string;
   scenarios?: string;
   scenariosRepo?: string;
+  scenariosSubdir?: string;
+  commentKey?: string;
   reportMd?: string;
   reportJson?: string;
   checkTamper?: boolean;
@@ -43,6 +45,7 @@ export async function runHoldout(opts: RunOptions): Promise<RunResult> {
   const source = resolveScenarioSource({
     scenarios: opts.scenarios,
     scenariosRepo: opts.scenariosRepo,
+    scenariosSubdir: opts.scenariosSubdir,
   });
 
   let fetched: Awaited<ReturnType<typeof fetchHoldoutScenarios>> | undefined;
@@ -75,6 +78,8 @@ export async function runHoldout(opts: RunOptions): Promise<RunResult> {
 
     fetched = await fetchHoldoutScenarios({
       localPath: source.localPath,
+      bundleB64: source.bundleB64,
+      subdir: source.subdir,
       repo: source.repo,
       token: source.token,
       deployKeyPath: source.deployKeyPath,
@@ -242,7 +247,7 @@ function isPublicNeedle(needle: string, publicStrings: string[]): boolean {
 
 function finish(report: RunReport, corpus: RedactCorpus, opts: RunOptions): RunResult {
   const cliText = formatCliReport(report, corpus);
-  const commentMd = formatPrComment(report, corpus);
+  const commentMd = formatPrComment(report, corpus, opts.commentKey || process.env.HOLDOUT_COMMENT_KEY);
   if (opts.reportMd) {
     fs.writeFileSync(opts.reportMd, commentMd, "utf8");
   }

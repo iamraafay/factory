@@ -30,7 +30,21 @@ export function formatCliReport(report: RunReport, corpus: RedactCorpus): string
   return redactText(lines.join("\n"), corpus);
 }
 
-export function formatPrComment(report: RunReport, corpus: RedactCorpus): string {
+export function sanitizeCommentKey(key?: string): string {
+  return (key || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
+}
+
+export function commentMarker(key?: string): string {
+  const safe = sanitizeCommentKey(key);
+  return safe ? "<!-- holdout-verify-report:" + safe + " -->" : COMMENT_MARKER;
+}
+
+export function markerFromBody(body: string): string {
+  const match = body.match(/<!-- holdout-verify-report(?::[a-z0-9-]+)? -->/);
+  return match ? match[0] : COMMENT_MARKER;
+}
+
+export function formatPrComment(report: RunReport, corpus: RedactCorpus, key?: string): string {
   const status = report.passed ? "Passed" : "Failed";
   const rows = report.outcomes.map((outcome) => {
     const result = outcome.passed ? "PASS" : "FAIL";
@@ -44,8 +58,8 @@ export function formatPrComment(report: RunReport, corpus: RedactCorpus): string
   }
 
   const md = [
-    COMMENT_MARKER,
-    "## Holdout Verify",
+    commentMarker(key),
+    sanitizeCommentKey(key) ? "## Holdout Verify (" + sanitizeCommentKey(key) + ")" : "## Holdout Verify",
     "",
     `**Status:** ${status}`,
     "",

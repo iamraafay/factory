@@ -2,10 +2,13 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { extractBundle } from "./bundle.js";
 import { sanitizedTargetEnv } from "./env.js";
 
 export interface FetchOptions {
   localPath?: string;
+  bundleB64?: string;
+  subdir?: string;
   repo?: string;
   token?: string;
   deployKeyPath?: string;
@@ -33,6 +36,8 @@ export async function fetchHoldoutScenarios(opts: FetchOptions): Promise<Fetched
         throw new Error("Holdout scenario source is not available");
       }
       copyIntoIsolated(source, isolated);
+    } else if (opts.bundleB64) {
+      await extractBundle(opts.bundleB64, isolated);
     } else if (opts.repo) {
       await clonePrivateRepo({
         repo: opts.repo,
@@ -45,7 +50,7 @@ export async function fetchHoldoutScenarios(opts: FetchOptions): Promise<Fetched
     }
 
     assertOutsideTarget(isolated, targetDir);
-    return { dir: isolated, cleanup };
+    return { dir: resolveSubdir(isolated, opts.subdir), cleanup };
   } catch (err) {
     await cleanup();
     throw err;
@@ -55,13 +60,35 @@ export async function fetchHoldoutScenarios(opts: FetchOptions): Promise<Fetched
 export function resolveScenarioSource(flags: {
   scenarios?: string;
   scenariosRepo?: string;
-}): { localPath?: string; repo?: string; token?: string; deployKeyPath?: string } {
+  scenariosSubdir?: string;
+}): {
+  localPath?: string;
+  bundleB64?: string;
+  subdir?: string;
+  repo?: string;
+  token?: string;
+  deployKeyPath?: string;
+} {
   const localPath = flags.scenarios || process.env.HOLDOUT_SCENARIOS_PATH || undefined;
+  const bundleB64 = process.env.HOLDOUT_SCENARIOS_B64?.trim() || undefined;
+  const subdir = flags.scenariosSubdir || process.env.HOLDOUT_SCENARIOS_SUBDIR || undefined;
   const repo = flags.scenariosRepo || process.env.HOLDOUT_REPO || undefined;
   // Never fall back to GITHUB_TOKEN or GH_TOKEN. Agents often hold those.
   const token = process.env.HOLDOUT_READ_TOKEN || undefined;
   const deployKeyPath = process.env.HOLDOUT_DEPLOY_KEY || undefined;
-  return { localPath, repo, token, deployKeyPath };
+  return { localPath, bundleB64, subdir, repo, token, deployKeyPath };
+}
+
+function resolveSubdir(root: string, subdir?: string): string {
+  if (!subdir) return root;
+  if (!/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)*$/.test(subdir) || subdir.split("/").includes("..")) {
+    throw new Error("Holdout scenario subdirectory is invalid");
+  }
+  const dir = path.join(root, subdir);
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
+    throw new Error("Holdout scenario source is not available");
+  }
+  return dir;
 }
 
 function copyIntoIsolated(source: string, dest: string): void {

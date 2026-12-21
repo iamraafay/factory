@@ -52,6 +52,8 @@ async function cmdRun(flags: Record<string, string | boolean>): Promise<void> {
       target,
       scenarios: stringFlag(flags, "scenarios"),
       scenariosRepo: stringFlag(flags, "scenarios-repo"),
+      scenariosSubdir: stringFlag(flags, "scenarios-subdir"),
+      commentKey: stringFlag(flags, "comment-key"),
       reportMd: stringFlag(flags, "report-md"),
       reportJson: stringFlag(flags, "report-json"),
       checkTamper: Boolean(flags["check-tamper"] || flags["base"] || process.env.GITHUB_BASE_REF),
@@ -91,8 +93,8 @@ async function cmdComment(flags: Record<string, string | boolean>): Promise<void
   }
   const github = loadGithubContext();
   if (!github) {
-    console.error("GitHub context is not available");
-    process.exit(1);
+    process.stdout.write("No pull request context; skipping PR comment\n");
+    process.exit(0);
   }
   const body = fs.readFileSync(reportMd, "utf8");
   await upsertStickyComment(github, body);
@@ -143,11 +145,14 @@ function printHelp(): void {
 Usage:
   holdout run --target <dir> --scenarios <path>
   holdout run --target <dir> --scenarios-repo <git-url>
+  HOLDOUT_SCENARIOS_B64=<base64 tar.gz> holdout run --target <dir> [--scenarios-subdir <dir>]
   holdout tamper --target <dir> --base <ref>
   holdout comment --report-md <file>
 
 Environment:
   HOLDOUT_SCENARIOS_PATH   Private local scenario directory
+  HOLDOUT_SCENARIOS_B64    Base64 .tar.gz bundle of scenarios (GitHub Actions secret)
+  HOLDOUT_SCENARIOS_SUBDIR Folder inside the bundle/source to run (for example http or cli)
   HOLDOUT_REPO             Private scenario git repo
   HOLDOUT_READ_TOKEN       Read-only token for HOLDOUT_REPO (never GITHUB_TOKEN)
   HOLDOUT_DEPLOY_KEY       Path to a read-only deploy key

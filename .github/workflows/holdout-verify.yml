@@ -2,6 +2,9 @@ name: Holdout Verify
 
 on:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,17 +23,38 @@ jobs:
           node-version: 22
 
       - name: Fetch base ref for tamper detection
+        if: ${{ github.event_name == 'pull_request' }}
         run: git fetch origin "${{ github.base_ref }}"
 
-      - name: Install sample target
-        run: npm test --prefix examples/tasks-api
+      - name: Install sample targets
+        run: |
+          npm test --prefix examples/tasks-api
+          npm test --prefix examples/tasks-cli
 
+      # Hidden scenarios come from the HOLDOUT_SCENARIOS_B64 Actions secret
+      # (a base64 .tar.gz with http/ and cli/ folders). If the secret is not
+      # available (for example on a fork PR), the public demo fixtures run instead.
       - name: Holdout Verify sample HTTP target
         uses: ./runner
         with:
           target: examples/tasks-api
-          scenarios: ${{ secrets.HOLDOUT_REPO != '' && '' || (secrets.HOLDOUT_SCENARIOS_PATH || 'examples/holdout-demo-scenarios/http') }}
+          scenarios: ${{ (secrets.HOLDOUT_SCENARIOS_B64 != '' || secrets.HOLDOUT_REPO != '') && '' || (secrets.HOLDOUT_SCENARIOS_PATH || 'examples/holdout-demo-scenarios/http') }}
+          scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
+          scenarios-subdir: ${{ secrets.HOLDOUT_SCENARIOS_B64 != '' && 'http' || '' }}
           scenarios-repo: ${{ secrets.HOLDOUT_REPO }}
           token: ${{ secrets.HOLDOUT_READ_TOKEN }}
-          base: origin/${{ github.base_ref }}
+          base: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
           comment: "true"
+          comment-key: http
+
+      - name: Holdout Verify sample CLI target
+        if: ${{ !cancelled() }}
+        uses: ./runner
+        with:
+          target: examples/tasks-cli
+          scenarios: ${{ secrets.HOLDOUT_SCENARIOS_B64 != '' && '' || 'examples/holdout-demo-scenarios/cli' }}
+          scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
+          scenarios-subdir: ${{ secrets.HOLDOUT_SCENARIOS_B64 != '' && 'cli' || '' }}
+          base: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
+          comment: "true"
+          comment-key: cli

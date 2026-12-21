@@ -37,6 +37,8 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 │   ├── 000-factory-v0.md     # the factory itself
 │   └── 001-holdout-verify-runner.md  # holdout acceptance gate for agent PRs
 ├── runner/                   # Holdout Verify Runner CLI + GitHub Action
+├── docs/
+│   └── holdout-secrets.md    # hidden holdout scenarios as an encrypted Actions secret
 ├── examples/                 # sample HTTP/CLI targets + public demo fixtures
 ├── scripts/demo.mjs          # one-command cheat-vs-real demo
 ├── announcements/
@@ -54,6 +56,23 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 ```
 
 Holdout Verify Runner docs: [runner/README.md](runner/README.md). Demo: `npm run demo`.
+
+### Hidden holdout scenarios as an Actions secret
+
+The hidden scenarios for the sample targets live in the `HOLDOUT_SCENARIOS_B64`
+repository secret, not in git and not in a separate private repo. Pack your
+scenarios outside the checkout and upload them:
+
+```bash
+tar -czf /tmp/holdout-bundle.tgz -C ~/holdout-scenarios http cli
+base64 -w0 /tmp/holdout-bundle.tgz | gh secret set HOLDOUT_SCENARIOS_B64 -R iamraafay/factory
+```
+
+The `Holdout Verify` workflow runs on pull requests, pushes to `main`, and manual
+dispatch. It decodes the secret into a private temp directory, runs the `http/`
+bundle against `examples/tasks-api` and the `cli/` bundle against
+`examples/tasks-cli`, deletes the files afterwards, and reports only observable
+pass/fail results. Full steps: [docs/holdout-secrets.md](docs/holdout-secrets.md).
 
 ## Active projects
 
