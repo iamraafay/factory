@@ -6,9 +6,14 @@ import {
   createIsolatedTempDir,
   extractBundle,
 } from "./bundle.js";
-import { loadIosHoldoutConfig, loadScenarioManifest } from "./config.js";
+import { loadIosHoldoutConfig, loadIosHoldoutConfigFile, loadScenarioManifest } from "./config.js";
 import { loadGithubContext, maintainerApprovedConfigChange } from "./github.js";
-import { buildRedactCorpus, collectSwiftLeakNeedles } from "./redact.js";
+import {
+  NO_SCENARIOS_MESSAGE,
+  preflightLocalMacOS,
+  resolveScenarioSource,
+} from "./local.js";
+import { buildRedactCorpus, collectSwiftLeakNeedles, redactText } from "./redact.js";
 import { formatCliReport, formatPrComment } from "./report.js";
 import {
   bootSimulator,
@@ -24,14 +29,52 @@ import { readXcresultOutcomes } from "./xcresult.js";
 export interface RunIosHoldoutOptions {
   targetDir: string;
   repoDir: string;
+  /** Run on a developer Mac: preflight toolchain, ignore GitHub context. */
+  local?: boolean;
+  /** Explicit holdout.config.yml path (defaults to <targetDir>/holdout.config.yml). */
+  configPath?: string;
+  /** Local folder of hidden scenarios; copied into the isolated temp dir. */
+  scenariosLocalDir?: string;
+  /** File holding the base64 (or raw .tgz) scenario bundle. */
+  bundleFile?: string;
+  /** Public demo fallback scenarios folder. */
   scenariosDir?: string;
   scenariosB64?: string;
   scenariosSubdir?: string;
   baseRef?: string;
   checkTamper?: boolean;
   reportMdPath?: string;
+  /** Extra Markdown report destination (redacted, without the PR comment marker). */
+  reportOutPath?: string;
   commentKey?: string;
+  /** Simulator device name override. */
+  device?: string;
+  /** iOS version override. */
+  os?: string;
+  /** Skip erasing the Simulator at the end of the run. */
+  keepSimulator?: boolean;
+  deps?: Partial<RunDeps>;
 }
+
+export interface RunDeps {
+  preflight: () => Promise<void>;
+  discoverSimulator: typeof discoverSimulator;
+  bootSimulator: typeof bootSimulator;
+  installApp: typeof installApp;
+  teardownSimulator: typeof teardownSimulator;
+  runCommand: typeof runCommand;
+  readXcresultOutcomes: typeof readXcresultOutcomes;
+}
+
+const DEFAULT_DEPS: RunDeps = {
+  preflight: () => preflightLocalMacOS(),
+  discoverSimulator,
+  bootSimulator,
+  installApp,
+  teardownSimulator,
+  runCommand,
+  readXcresultOutcomes,
+};
 
 export interface RunIosHoldoutResult {
   report: IosRunReport;
@@ -40,24 +83,42 @@ export interface RunIosHoldoutResult {
 }
 
 export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosHoldoutResult> {
+  const deps: RunDeps = { ...DEFAULT_DEPS, ...opts.deps };
+  const local = Boolean(opts.local);
+  if (local) {
+    await deps.preflight();
+  }
+
   const targetDir = path.resolve(opts.targetDir);
   const repoDir = path.resolve(opts.repoDir);
-  const config = loadIosHoldoutConfig(targetDir);
+  const loaded = opts.configPath
+    ? loadIosHoldoutConfigFile(path.resolve(opts.configPath))
+    : loadIosHoldoutConfig(targetDir);
+  const config = {
+    ...loaded,
+    simulatorDevice: opts.device?.trim() || loaded.simulatorDevice,
+    iosVersion: opts.os?.trim() || loaded.iosVersion,
+  };
 
   let tamper: TamperResult | undefined;
   if (opts.checkTamper) {
-    const ghCtx = loadGithubContext();
+    const ghCtx = local ? null : loadGithubContext();
     const approved = ghCtx
       ? await maintainerApprovedConfigChange(ghCtx)
       : process.env.HOLDOUT_CONFIG_APPROVED === "true";
     tamper = await detectConfigTamper({ repoDir, baseRef: opts.baseRef, approved });
   }
 
-  const bundleB64 =
-    opts.scenariosB64 ||
-    process.env.HOLDOUT_IOS_SCENARIOS_B64 ||
-    process.env.HOLDOUT_SCENARIOS_B64 ||
-    "";
+  const source = resolveScenarioSource(
+    {
+      scenariosLocalDir: opts.scenariosLocalDir,
+      bundleFile: opts.bundleFile,
+      scenariosB64: opts.scenariosB64,
+      scenariosDir: opts.scenariosDir,
+    },
+    process.env,
+  );
+  const bundleB64 = source.kind === "bundle" ? source.b64 : "";
   const subdir = opts.scenariosSubdir || process.env.HOLDOUT_SCENARIOS_SUBDIR || "";
 
   const tempDir = createIsolatedTempDir(repoDir, "holdout-ios-");
@@ -76,14 +137,12 @@ export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosH
   process.once("SIGTERM", emergencyCleanup);
 
   try {
-    if (bundleB64.trim()) {
-      await extractBundle(bundleB64, scenariosRoot);
-    } else if (opts.scenariosDir) {
-      copyDirectoryIsolated(path.resolve(opts.scenariosDir), scenariosRoot);
+    if (source.kind === "bundle") {
+      await extractBundle(source.b64, scenariosRoot);
+    } else if (source.kind === "local-dir" || source.kind === "fallback-dir") {
+      copyDirectoryIsolated(source.dir, scenariosRoot);
     } else {
-      throw new Error(
-        "No iOS holdout scenarios configured (set HOLDOUT_IOS_SCENARIOS_B64 or pass --scenarios)",
-      );
+      throw new Error(NO_SCENARIOS_MESSAGE);
     }
 
     const activeScenarioDir = subdir ? path.join(scenariosRoot, subdir) : scenariosRoot;
@@ -106,13 +165,13 @@ export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosH
     });
 
     // 1. Discover and pre-boot clean iOS Simulator
-    const sim = await discoverSimulator(config.simulatorDevice, config.iosVersion);
+    const sim = await deps.discoverSimulator(config.simulatorDevice, config.iosVersion);
     simUdid = sim.udid;
     simLabel = sim.name;
-    await bootSimulator(sim.udid);
+    await deps.bootSimulator(sim.udid);
 
     // 2. Ensure target Xcode project exists (generate via xcodegen if project.yml is used)
-    await ensureXcodeProject(targetDir, config.project);
+    await ensureXcodeProject(targetDir, config.project, deps.runCommand);
 
     // 3. Build PR app for Simulator (unsigned)
     const appDerivedData = path.join(tempDir, "AppDerivedData");
@@ -129,21 +188,22 @@ export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosH
       appDerivedData,
       "CODE_SIGNING_ALLOWED=NO",
     ];
-    const buildRes = await runCommand("xcodebuild", buildArgs, {
+    const buildRes = await deps.runCommand("xcodebuild", buildArgs, {
       cwd: targetDir,
       allowFailure: true,
     });
     if (buildRes.code !== 0) {
-      throw new Error(`App build failed for scheme "${config.scheme}"`);
+      const detail = local ? `\n${redactText(tailLines(buildRes.stdout + "\n" + buildRes.stderr, 40), corpus)}` : "";
+      throw new Error(`App build failed for scheme "${config.scheme}"${detail}`);
     }
 
     // 4. Locate built .app and install onto Simulator
     const appPath = findBuiltApp(appDerivedData);
-    await installApp(sim.udid, appPath);
+    await deps.installApp(sim.udid, appPath);
 
     // 5. Prepare and run standalone external XCUITest project strictly outside workspace
     const testProjectName = manifest.project || "HoldoutUITests.xcodeproj";
-    await ensureXcodeProject(activeScenarioDir, testProjectName);
+    await ensureXcodeProject(activeScenarioDir, testProjectName, deps.runCommand);
 
     const xcresultPath = path.join(tempDir, "results.xcresult");
     const testDerivedData = path.join(tempDir, "TestDerivedData");
@@ -162,7 +222,7 @@ export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosH
       "CODE_SIGNING_ALLOWED=NO",
     ];
 
-    const testRes = await runCommand("xcodebuild", testArgs, {
+    const testRes = await deps.runCommand("xcodebuild", testArgs, {
       cwd: activeScenarioDir,
       env: {
         ...process.env,
@@ -171,7 +231,7 @@ export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosH
       allowFailure: true,
     });
 
-    outcomes = await readXcresultOutcomes(
+    outcomes = await deps.readXcresultOutcomes(
       xcresultPath,
       `${testRes.stdout}\n${testRes.stderr}`,
       manifest,
@@ -204,17 +264,30 @@ export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosH
       fs.mkdirSync(path.dirname(path.resolve(opts.reportMdPath)), { recursive: true });
       fs.writeFileSync(opts.reportMdPath, prCommentMd, "utf8");
     }
+    if (opts.reportOutPath) {
+      fs.mkdirSync(path.dirname(path.resolve(opts.reportOutPath)), { recursive: true });
+      const markdown = prCommentMd.replace(/^<!-- holdout-verify-report[^>]*-->\n/, "");
+      fs.writeFileSync(opts.reportOutPath, markdown, "utf8");
+    }
 
     return { report, cliText, prCommentMd };
   } finally {
     process.off("SIGINT", emergencyCleanup);
     process.off("SIGTERM", emergencyCleanup);
-    await teardownSimulator(simUdid);
+    await deps.teardownSimulator(simUdid, { erase: !opts.keepSimulator });
     cleanupTempDir(tempDir);
   }
 }
 
-async function ensureXcodeProject(dir: string, projectRel?: string): Promise<void> {
+function tailLines(text: string, count: number): string {
+  return text.split(/\r?\n/).filter(Boolean).slice(-count).join("\n");
+}
+
+async function ensureXcodeProject(
+  dir: string,
+  projectRel: string | undefined,
+  exec: typeof runCommand,
+): Promise<void> {
   if (!projectRel) return;
   const projectPath = path.resolve(dir, projectRel);
   if (fs.existsSync(projectPath)) return;
@@ -222,7 +295,14 @@ async function ensureXcodeProject(dir: string, projectRel?: string): Promise<voi
   if (!fs.existsSync(projectYml)) {
     throw new Error(`Xcode project not found at ${projectPath} and no project.yml present`);
   }
-  await runCommand("xcodegen", ["generate", "--spec", projectYml], { cwd: dir });
+  try {
+    await exec("xcodegen", ["generate", "--spec", projectYml], { cwd: dir });
+  } catch (err) {
+    if (err instanceof Error && /ENOENT/.test(err.message)) {
+      throw new Error("xcodegen was not found. Install it with: brew install xcodegen");
+    }
+    throw err;
+  }
 }
 
 function findBuiltApp(derivedDataDir: string): string {

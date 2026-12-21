@@ -16,3 +16,7 @@ Black-box holdout verification gate for Swift and iOS pull requests.
 ```bash
 npm test --prefix runner-ios
 ```
+
+## Local macOS runs
+
+Outside GitHub Actions the runner switches to local mode automatically: `npm run local -- --scenarios-dir <folder>`. See [docs/holdout-ios.md](../docs/holdout-ios.md#running-locally-on-macos).

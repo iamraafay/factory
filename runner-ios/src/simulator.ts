@@ -96,10 +96,15 @@ export async function installApp(udid: string, appPath: string): Promise<void> {
   await runCommand("xcrun", ["simctl", "install", udid, appPath]);
 }
 
-export async function teardownSimulator(udid: string | null | undefined): Promise<void> {
+export async function teardownSimulator(
+  udid: string | null | undefined,
+  opts: { erase?: boolean } = {},
+): Promise<void> {
   if (!udid) return;
   await runCommand("xcrun", ["simctl", "shutdown", udid], { allowFailure: true });
-  await runCommand("xcrun", ["simctl", "erase", udid], { allowFailure: true });
+  if (opts.erase !== false) {
+    await runCommand("xcrun", ["simctl", "erase", udid], { allowFailure: true });
+  }
 }
 
 export function runCommand(

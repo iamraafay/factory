@@ -8,3 +8,5 @@ export * from "./tamper.js";
 export * from "./report.js";
 export * from "./github.js";
 export * from "./run.js";
+export * from "./local.js";
+export * from "./cli-args.js";

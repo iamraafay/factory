@@ -12,6 +12,13 @@ export function loadIosHoldoutConfig(targetDir: string): IosHoldoutConfig {
   if (!file) {
     throw new Error(`Missing holdout.config.yml in ${targetDir}`);
   }
+  return loadIosHoldoutConfigFile(file);
+}
+
+export function loadIosHoldoutConfigFile(file: string): IosHoldoutConfig {
+  if (!fs.existsSync(file)) {
+    throw new Error(`Config file not found: ${file}`);
+  }
   const raw = parse(fs.readFileSync(file, "utf8")) as Partial<IosHoldoutConfig> | null;
   if (!raw || typeof raw !== "object") {
     throw new Error("holdout.config.yml must be a YAML mapping");
