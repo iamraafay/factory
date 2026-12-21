@@ -13,7 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install runner
-        run: npm ci --prefix runner
+      - name: Install runners
+        run: |
+          npm ci --prefix runner
+          npm ci --prefix runner-ios
       - name: Unit and integration tests
         run: npm test

@@ -1,0 +1,32 @@
+{
+  "name": "@factory/holdout-verify-ios",
+  "version": "0.1.0",
+  "description": "Holdout Verify Runner for Swift and iOS: black-box XCUITest scenarios agents cannot read or game",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "holdout-ios": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --import tsx --test tests/*.test.ts",
+    "holdout-ios": "node dist/cli.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "yaml": "^2.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

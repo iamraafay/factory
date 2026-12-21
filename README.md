@@ -37,9 +37,11 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 │   ├── 000-factory-v0.md     # the factory itself
 │   ├── 001-holdout-verify-runner.md        # holdout acceptance gate for agent PRs
 │   └── 002-holdout-verify-runner-swift.md  # Swift & iOS Simulator holdout gate
-├── runner/                   # Holdout Verify Runner CLI + GitHub Action
+├── runner/                   # Holdout Verify Runner CLI + GitHub Action (HTTP/CLI)
+├── runner-ios/               # Holdout Verify Runner for Swift & iOS Simulator (XCUITest)
 ├── docs/
-│   └── holdout-secrets.md    # hidden holdout scenarios as an encrypted Actions secret
+│   ├── holdout-secrets.md    # hidden holdout scenarios as an encrypted Actions secret
+│   └── holdout-ios.md        # hidden iOS XCUITest scenarios on macOS Simulator CI
 ├── examples/                 # sample HTTP/CLI targets + public demo fixtures
 ├── scripts/demo.mjs          # one-command cheat-vs-real demo
 ├── announcements/
@@ -81,7 +83,7 @@ pass/fail results. Full steps: [docs/holdout-secrets.md](docs/holdout-secrets.md
 |---|---------|--------|-------|
 | 000 | [factory-v0](ideas/000-factory-v0.md) | In Progress | This repo: the loop, playbooks, and ship log |
 | 001 | [holdout-verify-runner](ideas/001-holdout-verify-runner.md) | In Progress | CLI + GitHub Action: hidden black-box acceptance scenarios agents can't read or game. The quality gate for every other project |
-| 002 | [holdout-verify-runner-swift](ideas/002-holdout-verify-runner-swift.md) | Scoped | Swift & iOS adaptation: encrypted external XCUITest/CLI/HTTP holdouts running black-box on macOS Simulator CI |
+| 002 | [holdout-verify-runner-swift](ideas/002-holdout-verify-runner-swift.md) | Shipped (v0.1) | Swift & iOS adaptation: encrypted external XCUITest holdouts running black-box on macOS Simulator CI (`runner-ios/`) |
 | — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Shipped | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
 
 **Consumers:** Carry, a puzzle game, is a real-world consumer of the factory. Its code stays in a private repo; its ship log entries and verification results land here.

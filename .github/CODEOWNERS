@@ -1,7 +1,9 @@
 # Require maintainer review before changing holdout verification config,
-# workflows, or the runner itself.
+# workflows, or the runners themselves.
 **/holdout.config.yml @iamraafay
 .github/workflows/holdout-verify.yml @iamraafay
+.github/workflows/holdout-verify-ios.yml @iamraafay
 .github/workflows/ @iamraafay
 .github/CODEOWNERS @iamraafay
 runner/ @iamraafay
+runner-ios/ @iamraafay
