@@ -34,7 +34,10 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 ├── LICENSE
 ├── ideas/
 │   ├── _TEMPLATE.md          # spec template for every idea
-│   └── 000-factory-v0.md     # the factory itself
+│   ├── 000-factory-v0.md     # the factory itself
+│   └── 001-holdout-verify-runner.md  # holdout acceptance gate for agent PRs
+├── announcements/
+│   └── 001-factory-journey-begins.md  # draft X thread (unposted until approved)
 ├── playbooks/
 │   ├── spec.md               # first mile: idea -> brief
 │   ├── verify.md             # verification gates
@@ -51,7 +54,10 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 | # | Project | Status | Notes |
 |---|---------|--------|-------|
 | 000 | [factory-v0](ideas/000-factory-v0.md) | In Progress | This repo: the loop, playbooks, and ship log |
+| 001 | [holdout-verify-runner](ideas/001-holdout-verify-runner.md) | In Progress | CLI + GitHub Action: hidden black-box acceptance scenarios agents can't read or game. The quality gate for every other project |
 | — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Shipped | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
+
+**Consumers:** Carry, a puzzle game, is a real-world consumer of the factory. Its code stays in a private repo; its ship log entries and verification results land here.
 
 Have an idea? Open an issue with the **New Idea** form.
 
