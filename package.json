@@ -1,0 +1,15 @@
+{
+  "name": "factory",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI software engineering factory — Idea #001 Holdout Verify Runner",
+  "scripts": {
+    "build": "npm run build --prefix runner",
+    "test": "npm test --prefix runner && npm test --prefix examples/tasks-api && npm test --prefix examples/tasks-cli",
+    "demo": "node scripts/demo.mjs",
+    "holdout": "npm run holdout --prefix runner --"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

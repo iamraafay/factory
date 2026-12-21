@@ -1,0 +1,5 @@
+boot:
+  cmd: node src/server.js
+  timeout: 15
+  port: 3847
+  healthcheck: http://127.0.0.1:3847/health
