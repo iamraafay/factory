@@ -1,0 +1,43 @@
+# Playbook: spec (first mile)
+
+Turn a raw idea into a brief an agent can execute without asking questions.
+
+## Input
+
+A one-line pitch from an issue (`idea.yml`), a voice note, or a post. Messy is fine.
+
+## Steps
+
+1. **Copy the template.** `ideas/_TEMPLATE.md` → `ideas/NNN-short-name.md`. NNN is the next free number.
+2. **Write the problem first.** One paragraph: who hurts, how often, what they do today. If you can't, the idea isn't ready. Set status `draft` and stop.
+3. **Name the user.** One specific first user, not "everyone".
+4. **List non-goals.** At least three. This is the cheapest way to cut scope.
+5. **Define the demo.** What is the 15–30s clip or X post? Work backward from it. If the demo is boring, shrink or change the idea.
+6. **Write the gate.** Exact checks that must pass before merge. See [verify.md](verify.md). A spec without a gate is not done.
+7. **Pick the stack.** Prefer what the worker can run and verify in a clean VM. Any platform is fine if it can be checked.
+8. **Set status to `specced`** and link the issue.
+
+## A brief is agent-ready when
+
+- A worker can start with no clarifying questions.
+- "Done" is defined by checks, not by opinion.
+- The first slice fits in one PR.
+- Secrets and private context are not required in the spec.
+
+## Coordinator rules
+
+- The coordinator writes the brief and owns the plan; workers own the code.
+- One spec per worker. Split big specs into slices that can run in parallel without touching the same files.
+- Give each worker only what it needs. Keep holdout scenarios out of its context.
+- Prefer a short brief with sharp checks over a long brief with vague goals.
+
+## Status flow
+
+`draft` → `specced` → `building` → `verifying` → `shipped` (or `parked`, with a reason in the file).
+
+## Anti-patterns
+
+- Specs that describe the solution but not the problem.
+- "Make it good" as a requirement.
+- Starting to build while the demo is undefined.
+- Letting one idea grow into three. Open new issues instead.

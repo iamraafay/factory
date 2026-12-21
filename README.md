@@ -1,0 +1,70 @@
+# factory
+
+Building an AI software engineering factory in public.
+
+The goal is a repeatable, high-trust loop for shipping software with agents: **one standing coordinator**, **isolated cloud workers on demand**, **hard verification gates before merge**, and **daily demoable output**. Any platform: web, backend, mobile, CLI, AI-native.
+
+Everything here is public: the specs, the playbooks, the ship log. Private product code and credentials live elsewhere.
+
+## The loop
+
+```mermaid
+flowchart LR
+    A["Intake & Spec"] --> B["Isolated Cloud Workers"]
+    B --> C["Verification Gate"]
+    C --> D["Shift-Left"]
+    D --> E["Ship Log & Demo"]
+    E --> A
+    D -. "corrections become checks" .-> C
+```
+
+1. **Intake & Spec** — a raw idea becomes a tight, agent-ready brief. See [playbooks/spec.md](playbooks/spec.md).
+2. **Isolated Cloud Workers** — each task runs in its own VM or worktree so runs never collide. The coordinator owns the plan, not the code.
+3. **Verification Gate** — tests, CI, holdout scenarios, and live checks must pass before human review. See [playbooks/verify.md](playbooks/verify.md).
+4. **Shift-Left** — every correction to an agent is encoded as a type, lint, CI check, or verification skill. See [playbooks/shift-left.md](playbooks/shift-left.md).
+5. **Ship Log & Demo** — merged, verified work becomes a dated entry and an X-ready demo. See [playbooks/ship-log.md](playbooks/ship-log.md).
+
+Rule zero: fix the loop before you automate it. Autonomous triggers come only after the loop has verified its own output on 1–2 real projects.
+
+## Repo layout
+
+```
+.
+├── README.md
+├── LICENSE
+├── ideas/
+│   ├── _TEMPLATE.md          # spec template for every idea
+│   └── 000-factory-v0.md     # the factory itself
+├── playbooks/
+│   ├── spec.md               # first mile: idea -> brief
+│   ├── verify.md             # verification gates
+│   ├── shift-left.md         # encode corrections
+│   └── ship-log.md           # last mile: ship log + X posts
+├── shiplog/
+│   └── YYYY-MM-DD.md         # dated build-in-public entries
+└── .github/ISSUE_TEMPLATE/
+    └── idea.yml              # idea intake form
+```
+
+## Active projects
+
+| # | Project | Status | Notes |
+|---|---------|--------|-------|
+| 000 | [factory-v0](ideas/000-factory-v0.md) | In Progress | This repo: the loop, playbooks, and ship log |
+| — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Shipped | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
+
+Have an idea? Open an issue with the **New Idea** form.
+
+## Inspirations
+
+- [StrongDM Software Factory](https://factory.strongdm.ai/) — specs plus holdout scenarios drive agents until every scenario passes.
+- [Stripe Minions](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents) — unattended one-shot agents in isolated devboxes, from message to CI-passing PR.
+- [Factory.ai](https://factory.ai/product/software-factory) — triage, execute, review, ship as a product loop.
+- [Cognition Multi-Devin](https://cognition.ai/blog/devin-can-now-manage-devins) — a coordinator splits work across child agents.
+- [OpenAI Harness Engineering](https://openai.com/index/harness-engineering/) — humans steer, agents execute; the repo is the system of record.
+- [Anthropic: Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents) — start simple; know when a workflow beats an agent.
+- [@poteto](https://x.com/poteto)'s `pstack` — "fix the loop before you automate it" and "shift left".
+
+## License
+
+[MIT](LICENSE) © 2026 Mohammad Abdurraafay

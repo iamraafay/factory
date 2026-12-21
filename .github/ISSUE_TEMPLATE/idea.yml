@@ -1,0 +1,45 @@
+name: New Idea
+description: Register a new software idea for the factory
+labels: ["idea", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Short and concrete beats long and vague. The coordinator turns this into a spec in `ideas/`.
+  - type: input
+    id: pitch
+    attributes:
+      label: One-line pitch
+      description: What is it, for whom?
+      placeholder: "A CLI that turns ... into ... for ..."
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who hurts, how often, and what do they do today?
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: Platform / Stack
+      description: Web, backend, mobile, CLI, AI-native, or anything else.
+      placeholder: "web / TypeScript"
+    validations:
+      required: false
+  - type: textarea
+    id: demo
+    attributes:
+      label: Demoable output
+      description: What would a compelling 15-30s demo or X post show?
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification criteria
+      description: Exact checks that must pass before merge. Given / when / then scenarios are ideal.
+    validations:
+      required: true
