@@ -33,6 +33,8 @@ test("CLI output and PR comment leak zero scenario YAML, assertions, secrets, or
     {
       HOLDOUT_READ_TOKEN: secret,
       PORT: "3851",
+      GITHUB_WORKFLOW: "Holdout Verify",
+      GITHUB_JOB: "holdout",
     },
   );
 
@@ -40,6 +42,9 @@ test("CLI output and PR comment leak zero scenario YAML, assertions, secrets, or
   const combined = `${result.stdout}\n${result.stderr}\n${comment}`;
 
   assert.notEqual(result.code, 0);
+  assert.match(result.stdout, /^Holdout Verify$/m);
+  assert.match(comment, /<!-- holdout-verify-report -->/);
+  assert.match(comment, /## Holdout Verify/);
   assert.match(combined, /canary-created-item-survives-reload/);
   assert.match(combined, /created an item, reloaded, item is missing/);
 
