@@ -38,7 +38,7 @@ jobs:
         uses: ./runner
         with:
           target: examples/tasks-api
-          scenarios: ${{ (secrets.HOLDOUT_SCENARIOS_B64 != '' || secrets.HOLDOUT_REPO != '') && '' || (secrets.HOLDOUT_SCENARIOS_PATH || 'examples/holdout-demo-scenarios/http') }}
+          scenarios: ${{ secrets.HOLDOUT_SCENARIOS_PATH || 'examples/holdout-demo-scenarios/http' }}
           scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
           scenarios-subdir: ${{ secrets.HOLDOUT_SCENARIOS_B64 != '' && 'http' || '' }}
           scenarios-repo: ${{ secrets.HOLDOUT_REPO }}
@@ -52,7 +52,7 @@ jobs:
         uses: ./runner
         with:
           target: examples/tasks-cli
-          scenarios: ${{ secrets.HOLDOUT_SCENARIOS_B64 != '' && '' || 'examples/holdout-demo-scenarios/cli' }}
+          scenarios: examples/holdout-demo-scenarios/cli
           scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
           scenarios-subdir: ${{ secrets.HOLDOUT_SCENARIOS_B64 != '' && 'cli' || '' }}
           base: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}

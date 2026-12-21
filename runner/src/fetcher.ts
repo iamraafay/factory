@@ -69,8 +69,8 @@ export function resolveScenarioSource(flags: {
   token?: string;
   deployKeyPath?: string;
 } {
-  const localPath = flags.scenarios || process.env.HOLDOUT_SCENARIOS_PATH || undefined;
   const bundleB64 = process.env.HOLDOUT_SCENARIOS_B64?.trim() || undefined;
+  const localPath = flags.scenarios || (bundleB64 ? undefined : process.env.HOLDOUT_SCENARIOS_PATH) || undefined;
   const subdir = flags.scenariosSubdir || process.env.HOLDOUT_SCENARIOS_SUBDIR || undefined;
   const repo = flags.scenariosRepo || process.env.HOLDOUT_REPO || undefined;
   // Never fall back to GITHUB_TOKEN or GH_TOKEN. Agents often hold those.
