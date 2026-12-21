@@ -36,6 +36,9 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 │   ├── _TEMPLATE.md          # spec template for every idea
 │   ├── 000-factory-v0.md     # the factory itself
 │   └── 001-holdout-verify-runner.md  # holdout acceptance gate for agent PRs
+├── runner/                   # Holdout Verify Runner CLI + GitHub Action
+├── examples/                 # sample HTTP/CLI targets + public demo fixtures
+├── scripts/demo.mjs          # one-command cheat-vs-real demo
 ├── announcements/
 │   └── 001-factory-journey-begins.md  # draft X thread (unposted until approved)
 ├── playbooks/
@@ -45,9 +48,12 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 │   └── ship-log.md           # last mile: ship log + X posts
 ├── shiplog/
 │   └── YYYY-MM-DD.md         # dated build-in-public entries
-└── .github/ISSUE_TEMPLATE/
-    └── idea.yml              # idea intake form
+└── .github/
+    ├── ISSUE_TEMPLATE/idea.yml
+    └── workflows/            # CI + example holdout-verify gate
 ```
+
+Holdout Verify Runner docs: [runner/README.md](runner/README.md). Demo: `npm run demo`.
 
 ## Active projects
 

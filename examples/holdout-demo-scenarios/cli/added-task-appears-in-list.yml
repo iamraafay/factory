@@ -1,0 +1,21 @@
+name: added-task-appears-in-list
+target: cli
+observable_failure: "added a task, listed tasks, item is missing"
+vars:
+  title: "Holdout CLI {{unique}}"
+steps:
+  - id: add
+    cli:
+      cmd: node src/cli.js add "{{title}}"
+      extract:
+        added: stdout
+  - id: list
+    cli:
+      cmd: node src/cli.js list
+expect:
+  - step: add
+    exit_code: 0
+    stdout_contains: "{{title}}"
+  - step: list
+    exit_code: 0
+    stdout_contains: "{{title}}"

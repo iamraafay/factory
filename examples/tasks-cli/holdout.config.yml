@@ -1,0 +1,5 @@
+boot:
+  cmd: node src/cli.js --help
+  timeout: 10
+  healthcheck:
+    cmd: node src/cli.js --help

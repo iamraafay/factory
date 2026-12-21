@@ -1,0 +1,36 @@
+name: Holdout Verify
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  holdout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch base ref for tamper detection
+        run: git fetch origin "${{ github.base_ref }}"
+
+      - name: Install sample target
+        run: npm test --prefix examples/tasks-api
+
+      - name: Holdout Verify sample HTTP target
+        uses: ./runner
+        with:
+          target: examples/tasks-api
+          scenarios: ${{ secrets.HOLDOUT_REPO != '' && '' || (secrets.HOLDOUT_SCENARIOS_PATH || 'examples/holdout-demo-scenarios/http') }}
+          scenarios-repo: ${{ secrets.HOLDOUT_REPO }}
+          token: ${{ secrets.HOLDOUT_READ_TOKEN }}
+          base: origin/${{ github.base_ref }}
+          comment: "true"

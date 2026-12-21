@@ -1,0 +1,23 @@
+# CANARY_YAML_COMMENT_zz91holdout
+name: canary-created-item-survives-reload
+target: http
+observable_failure: "created an item, reloaded, item is missing"
+steps:
+  - id: create
+    http:
+      method: POST
+      path: /tasks
+      json:
+        title: "CANARY_ASSERT_VALUE_aa22"
+      extract:
+        taskId: id
+  - id: reload
+    http:
+      method: GET
+      path: /tasks
+expect:
+  - step: reload
+    status: 200
+    json_path: "$"
+    contains:
+      title: "CANARY_ASSERT_VALUE_aa22"

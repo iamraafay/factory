@@ -1,0 +1,29 @@
+name: created-task-survives-reload
+target: http
+observable_failure: "created a task, reloaded /tasks, item is missing"
+vars:
+  title: "Holdout task {{unique}}"
+steps:
+  - id: create
+    http:
+      method: POST
+      path: /tasks
+      json:
+        title: "{{title}}"
+      extract:
+        taskId: id
+  - id: reload
+    http:
+      method: GET
+      path: /tasks
+expect:
+  - step: create
+    status: 201
+    json_path: title
+    equals: "{{title}}"
+  - step: reload
+    status: 200
+    json_path: "$"
+    contains:
+      id: "{{taskId}}"
+      title: "{{title}}"
