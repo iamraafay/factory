@@ -1,5 +1,7 @@
-# Holdout boot config and gate workflows require maintainer review.
-holdout.config.yml @iamraafay
+# Require maintainer review before changing holdout verification config,
+# workflows, or the runner itself.
 **/holdout.config.yml @iamraafay
+.github/workflows/holdout-verify.yml @iamraafay
 .github/workflows/ @iamraafay
-runner/action.yml @iamraafay
+.github/CODEOWNERS @iamraafay
+runner/ @iamraafay
