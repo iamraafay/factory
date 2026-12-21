@@ -1,6 +1,6 @@
 # 002 — Holdout Verify Runner (Swift & iOS)
 
-- **Status:** scoped
+- **Status:** shipped (v0.1)
 - **Platform / Stack:** Swift / Xcode / iOS Simulator + GitHub Actions (`macos-latest`). Adapts [Idea #001](001-holdout-verify-runner.md) to native Apple-platform apps and Swift CLIs.
 - **Owner:** @iamraafay
 - **Created:** 2026-12-21

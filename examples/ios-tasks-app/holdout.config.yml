@@ -1,0 +1,11 @@
+platform: ios
+scheme: TasksApp
+project: TasksApp.xcodeproj
+bundleId: com.factory.TasksApp
+simulatorDevice: iPhone 16
+iosVersion: latest
+accessibilityContract:
+  task-title-input: Text field for entering a new task title
+  add-task-button: Button that submits the new task
+  task-list: List container showing persisted tasks
+  task-error-banner: Error banner displayed when submitting a blank title

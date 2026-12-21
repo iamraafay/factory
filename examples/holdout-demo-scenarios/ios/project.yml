@@ -1,0 +1,26 @@
+name: HoldoutUITests
+options:
+  bundleIdPrefix: com.factory
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  HoldoutUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.factory.HoldoutUITests
+        GENERATE_INFOPLIST_FILE: YES
+        USES_XCTRUNNER: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+schemes:
+  HoldoutUITests:
+    build:
+      targets:
+        HoldoutUITests: [test]
+    test:
+      targets:
+        - HoldoutUITests

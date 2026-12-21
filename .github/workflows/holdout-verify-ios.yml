@@ -1,0 +1,68 @@
+name: Holdout Verify iOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  holdout-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch base ref for tamper detection
+        if: ${{ github.event_name == 'pull_request' }}
+        run: git fetch origin "${{ github.base_ref }}"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate and unit-test sample iOS app
+        working-directory: examples/ios-tasks-app
+        run: |
+          xcodegen generate --spec project.yml
+          SIM_UDID=$(node -e '
+            const { execFileSync } = require("node:child_process");
+            const data = JSON.parse(execFileSync("xcrun", ["simctl", "list", "devices", "available", "-j"], { encoding: "utf8" }));
+            const runtimes = Object.entries(data.devices || {})
+              .filter(([k]) => k.includes("SimRuntime.iOS-"))
+              .sort(([a], [b]) => b.localeCompare(a));
+            for (const [, devs] of runtimes) {
+              const exact = devs.find(d => d.isAvailable && d.name === "iPhone 16");
+              if (exact) { console.log(exact.udid); process.exit(0); }
+              const anyIphone = devs.find(d => d.isAvailable && /iPhone/i.test(d.name));
+              if (anyIphone) { console.log(anyIphone.udid); process.exit(0); }
+            }
+            process.exit(1);
+          ')
+          echo "Running unit tests on Simulator UDID: $SIM_UDID"
+          xcodebuild test \
+            -project TasksApp.xcodeproj \
+            -scheme TasksApp \
+            -destination "id=$SIM_UDID" \
+            CODE_SIGNING_ALLOWED=NO
+
+      # Hidden iOS XCUITest scenarios come from HOLDOUT_IOS_SCENARIOS_B64
+      # (a base64 .tar.gz unpacked into a 0700 temp dir strictly outside the workspace).
+      # If the secret is unavailable (e.g. fork PR), the public demo fixture runs instead.
+      - name: Holdout Verify sample iOS target
+        uses: ./runner-ios
+        with:
+          target: examples/ios-tasks-app
+          scenarios: examples/holdout-demo-scenarios/ios
+          scenarios-b64: ${{ secrets.HOLDOUT_IOS_SCENARIOS_B64 }}
+          base: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
+          comment: "true"
+          comment-key: ios

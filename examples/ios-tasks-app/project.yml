@@ -1,0 +1,42 @@
+name: TasksApp
+options:
+  bundleIdPrefix: com.factory
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  TasksApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.factory.TasksApp
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+  TasksAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: TasksApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.factory.TasksAppTests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+schemes:
+  TasksApp:
+    build:
+      targets:
+        TasksApp: all
+        TasksAppTests: [test]
+    test:
+      targets:
+        - TasksAppTests

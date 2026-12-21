@@ -1,0 +1,90 @@
+name: Holdout Verify iOS
+description: Build an iOS target, boot a clean Simulator, and run isolated hidden XCUITest holdout scenarios. Reports only observable pass/fail results.
+author: factory
+inputs:
+  target:
+    description: Target directory containing holdout.config.yml
+    required: true
+    default: "."
+  scenarios:
+    description: Local path to fallback demo XCUITest scenarios
+    required: false
+    default: ""
+  scenarios-b64:
+    description: Base64-encoded .tar.gz bundle of hidden iOS scenarios, passed from a GitHub Actions secret
+    required: false
+    default: ""
+  scenarios-subdir:
+    description: Optional folder inside the unpacked scenario bundle
+    required: false
+    default: ""
+  base:
+    description: Base git ref used for config tamper detection
+    required: false
+    default: ""
+  comment:
+    description: Post or update the sticky PR comment. Skipped when there is no pull request.
+    required: false
+    default: "true"
+  comment-key:
+    description: Optional key so several runs in one workflow keep separate sticky comments
+    required: false
+    default: "ios"
+runs:
+  using: composite
+  steps:
+    - name: Install Holdout Verify iOS Runner
+      shell: bash
+      run: |
+        if [ -f "${{ github.action_path }}/package-lock.json" ]; then
+          npm ci --prefix "${{ github.action_path }}"
+        else
+          npm install --prefix "${{ github.action_path }}"
+        fi
+        npm run build --prefix "${{ github.action_path }}"
+
+    - name: Run iOS holdout scenarios
+      id: holdout
+      shell: bash
+      env:
+        HOLDOUT_IOS_SCENARIOS_B64: ${{ inputs.scenarios-b64 }}
+        HOLDOUT_SCENARIOS_B64: ${{ inputs.scenarios-b64 }}
+        HOLDOUT_SCENARIOS_SUBDIR: ${{ inputs.scenarios-subdir }}
+        HOLDOUT_SCENARIOS_PATH: ${{ inputs.scenarios }}
+        HOLDOUT_COMMENT_KEY: ${{ inputs.comment-key }}
+        GITHUB_TOKEN: ${{ github.token }}
+        HOLDOUT_BASE_REF: ${{ inputs.base }}
+      run: |
+        set +e
+        ARGS=(run --target "${{ inputs.target }}" --repo "${{ github.workspace }}" --report-md "${{ runner.temp }}/holdout-ios-report.md" --check-tamper)
+        if [ -z "$HOLDOUT_IOS_SCENARIOS_B64" ] && [ -n "${{ inputs.scenarios }}" ]; then
+          ARGS+=(--scenarios "${{ inputs.scenarios }}")
+        fi
+        if [ -n "${{ inputs.base }}" ]; then
+          ARGS+=(--base "${{ inputs.base }}")
+        elif [ -n "${{ github.base_ref }}" ]; then
+          ARGS+=(--base "origin/${{ github.base_ref }}")
+        fi
+        node "${{ github.action_path }}/dist/cli.js" "${ARGS[@]}"
+        echo "exit_code=$?" >> "$GITHUB_OUTPUT"
+        exit 0
+
+    - name: Update sticky PR comment
+      if: ${{ inputs.comment == 'true' && github.event.pull_request.number != '' }}
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        if [ -f "${{ runner.temp }}/holdout-ios-report.md" ]; then
+          node "${{ github.action_path }}/dist/cli.js" comment --report-md "${{ runner.temp }}/holdout-ios-report.md"
+        fi
+
+    - name: Set iOS holdout check result
+      shell: bash
+      run: |
+        code="${{ steps.holdout.outputs.exit_code }}"
+        if [ "$code" != "0" ]; then
+          echo "Holdout Verify iOS failed"
+          exit 1
+        fi
+        echo "Holdout Verify iOS passed"

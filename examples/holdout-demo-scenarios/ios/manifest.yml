@@ -1,0 +1,7 @@
+project: HoldoutUITests.xcodeproj
+scheme: HoldoutUITests
+testTarget: HoldoutUITests
+scenarios:
+  testDemoSmokeLaunch:
+    name: demo-smoke-launch
+    observable_failure: app did not launch and render the task input field
