@@ -101,3 +101,71 @@ Other local options:
 | `--no-comment` | n/a | Never post a PR comment; local runs already skip it |
 
 Output is a redacted pass/fail summary on stdout, and the exit code is `0` only if every scenario passed. The default teardown erases the chosen Simulator, so use `--device` to pick a dedicated one or `--keep-simulator` if you care about its state. After `npm run build --prefix ~/factory/runner-ios`, `node ~/factory/runner-ios/dist/cli.js run --local ...` works too.
+
+## Selective holdout runs (`featureMap` + `--changed-only`)
+
+Selective runs are an iteration aid for tight agent loops. A selective pass never replaces the full suite before merge or release.
+
+Add an optional `featureMap` to `holdout.config.yml`. Each feature lists the repo file globs that belong to it and the scenario tags or name prefixes that cover it. The reserved `shared` entry lists files that affect every feature (engine, model, persistence, app entry point). Scenario tags live in the hidden bundle's `manifest.yml`, so the public config only names coarse bucket labels.
+
+```yaml
+featureMap:
+  shared:
+    paths: ["CarryApp/CarryEngine.swift", "CarryApp/CarryModel.swift", "CarryApp/CarryApp.swift"]
+  audio-haptics:
+    paths: ["CarryApp/CarrySound.swift", "CarryApp/CarryHaptics.swift", "CarryApp/Sounds/**"]
+    scenarios: ["audio-haptics"]   # "tags" and "prefixes" are accepted as aliases
+```
+
+Hidden manifest tags, per scenario (a top-level `tags:` mapping of scenario key to tag list also works):
+
+```yaml
+scenarios:
+  testSoundToggle:
+    name: sound-toggle
+    observable_failure: sound did not toggle
+    tags: [audio-haptics]
+```
+
+A scenario matches a label when one of its tags equals the label, or when its test method name or public name starts with the label (prefix match).
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--changed-only` | off | Run only the hidden scenarios for features changed since `--base-ref` |
+| `--base-ref <ref>` | `main` | Base ref for `--changed-only`; `origin/<ref>` is tried if `<ref>` does not resolve. Changed files include branch commits since the merge base, staged and unstaged edits, and untracked files |
+| `--full` | off | Run every hidden scenario; wins if `--changed-only` is also passed |
+
+With neither flag, the runner behaves exactly as `v0.2.0` and runs the full suite.
+
+**Safety rule: fall back to full.** A `--changed-only` run becomes a full run when a changed file matches no feature glob, matches `shared`, `holdout.config.yml`, project or build config (`*.xcodeproj/**`, `*.xcworkspace/**`, `project.yml`, `Package.swift`, `Package.resolved`, `*.entitlements`, `*.xcconfig`), or `runner-ios/**`; when the repo has no `featureMap`; when the hidden manifest has no tags; when the selected buckets match zero scenarios or the selected tests cannot be targeted; when `--base-ref` cannot be resolved or the diff fails; or when `--full` is passed. The report then shows a short generic line such as `selective run fell back to full: unmapped change`.
+
+Selected scenarios are passed to `xcodebuild test` with `-only-testing:<TestTarget>/<TestClass>/<testMethod>`, resolved inside the isolated `0700` temp directory.
+
+**Redaction.** Selective, fallback, and full reports show only the run mode, the public feature buckets that ran, selected/total counts, the generic fallback reason, and pass/fail results. They never print hidden scenario source, hidden file paths, test method identifiers, or the hidden manifest.
+
+## DEBUG-only sealed launch states (`sealedLaunchStates`)
+
+Declare named launch arguments that the app honors only in `#if DEBUG` builds:
+
+```yaml
+sealedLaunchStates:
+  game-over:
+    argument: "--holdout-state=game-over"
+    description: Board with no moves left and the game-over report overlay shown
+  undo-ready:
+    argument: "--holdout-state=undo-ready"
+    description: At least one move made so undo is available
+```
+
+- **Allow-list (fails closed):** hidden XCUITests launch the app by `XCUIApplication(bundleIdentifier:)` and may pass only declared `launchArguments`. Any `--holdout-state...` argument that is not declared fails the run, and when states are declared every other argument passed through `launchArguments` must be declared too.
+- **Static release-safety check (required when states are declared):** the runner scans the app's Swift sources for every read of a declared argument and requires each one to sit inside a `#if DEBUG` block, tracking nested conditionals, `#else`, and `#elseif`. The run fails if a read is outside the guard or if no handler reads the declared states.
+- **Release build check (optional):** pass `--release-check` or set `releaseSafety: { releaseBuildCheck: true }` to build the `Release` configuration and confirm the binary does not contain the sealed-state argument strings.
+
+```yaml
+releaseSafety:
+  releaseBuildCheck: true
+```
+
+A failing sealed-launch or release-safety check fails the holdout run. The argument allow-list and static guard check run before the Simulator tests start; the Release build check runs after them.
+
+The GitHub Action accepts optional `changed-only`, `full`, and `release-check` inputs; `changed-only` uses the action's `base` input (or the pull request base branch) as `--base-ref`.

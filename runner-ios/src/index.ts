@@ -10,3 +10,7 @@ export * from "./github.js";
 export * from "./run.js";
 export * from "./local.js";
 export * from "./cli-args.js";
+export * from "./selector.js";
+export * from "./scenario-filter.js";
+export * from "./sealed-launch.js";
+export * from "./release-safety.js";

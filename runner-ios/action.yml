@@ -26,6 +26,18 @@ inputs:
     description: Post or update the sticky PR comment. Skipped when there is no pull request.
     required: false
     default: "true"
+  changed-only:
+    description: Run only hidden scenarios for features changed since base (falls back to full)
+    required: false
+    default: "false"
+  full:
+    description: Run every hidden scenario (wins over changed-only)
+    required: false
+    default: "false"
+  release-check:
+    description: Build Release and scan the binary for sealed launch state strings
+    required: false
+    default: "false"
   comment-key:
     description: Optional key so several runs in one workflow keep separate sticky comments
     required: false
@@ -59,6 +71,20 @@ runs:
         ARGS=(run --target "${{ inputs.target }}" --repo "${{ github.workspace }}" --report-md "${{ runner.temp }}/holdout-ios-report.md" --check-tamper)
         if [ -z "$HOLDOUT_IOS_SCENARIOS_B64" ] && [ -n "${{ inputs.scenarios }}" ]; then
           ARGS+=(--scenarios "${{ inputs.scenarios }}")
+        fi
+        if [ "${{ inputs.changed-only }}" = "true" ]; then
+          ARGS+=(--changed-only)
+          if [ -n "${{ inputs.base }}" ]; then
+            ARGS+=(--base-ref "${{ inputs.base }}")
+          elif [ -n "${{ github.base_ref }}" ]; then
+            ARGS+=(--base-ref "origin/${{ github.base_ref }}")
+          fi
+        fi
+        if [ "${{ inputs.full }}" = "true" ]; then
+          ARGS+=(--full)
+        fi
+        if [ "${{ inputs.release-check }}" = "true" ]; then
+          ARGS+=(--release-check)
         fi
         if [ -n "${{ inputs.base }}" ]; then
           ARGS+=(--base "${{ inputs.base }}")

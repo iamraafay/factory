@@ -16,11 +16,61 @@ export function markerFromBody(body: string): string {
   return match ? match[0] : COMMENT_MARKER;
 }
 
+/** Public bucket names are maintainer config labels; keep them to a safe character set anyway. */
+function safeBucket(name: string): string {
+  return name.replace(/[^A-Za-z0-9._-]/g, "").slice(0, 60);
+}
+
+function countLine(report: IosRunReport): string {
+  const passed = report.outcomes.filter((o) => o.passed).length;
+  const failed = report.outcomes.length - passed;
+  return `${passed} passed, ${failed} failed (${report.outcomes.length} scenario${report.outcomes.length === 1 ? "" : "s"} run)`;
+}
+
+/**
+ * Lines describing run mode, feature buckets, fallback reason, and counts.
+ * Empty when no --changed-only/--full flag was passed (v0.2.0 output unchanged),
+ * unless gate checks ran.
+ */
+export function selectionLines(report: IosRunReport, style: "cli" | "md"): string[] {
+  const sel = report.selection;
+  const lines: string[] = [];
+  const label = (k: string, v: string) => (style === "md" ? `**${k}:** ${v}` : `${k}: ${v}`);
+  if (sel && sel.requested !== "default") {
+    if (sel.mode === "selective") {
+      lines.push(label("Run mode", "selective (--changed-only)"));
+      lines.push(label("Feature buckets", sel.buckets.map(safeBucket).join(", ") || "none"));
+      if (sel.selectedCount !== undefined && sel.totalCount !== undefined) {
+        lines.push(label("Scenarios selected", `${sel.selectedCount} of ${sel.totalCount}`));
+      }
+    } else if (sel.mode === "fallback") {
+      lines.push(label("Run mode", "full"));
+      lines.push(`selective run fell back to full: ${sel.fallbackReason ?? "unavailable"}`);
+    } else {
+      lines.push(label("Run mode", "full"));
+    }
+    lines.push(label("Results", countLine(report)));
+    if (sel.mode === "selective") {
+      lines.push(
+        style === "md"
+          ? "_Selective runs are an iteration aid only; run --full before merge or release._"
+          : "Selective runs are an iteration aid only; run --full before merge or release.",
+      );
+    }
+  }
+  for (const check of report.checks ?? []) {
+    const result = check.passed ? "PASS" : "FAIL";
+    lines.push(style === "md" ? `**${check.name}:** ${result}${check.passed ? "" : " — " + check.observable}` : `${result}  ${check.name}${check.passed ? "" : " — " + check.observable}`);
+  }
+  return lines;
+}
+
 export function formatCliReport(report: IosRunReport, corpus: RedactCorpus): string {
   const lines: string[] = ["Holdout Verify (iOS)"];
   if (report.simulator) {
     lines.push(`Simulator: ${report.simulator}`);
   }
+  lines.push(...selectionLines(report, "cli"));
   if (report.tamper?.flagged && !report.tamper.approved) {
     lines.push("FAIL  config-tamper — iOS holdout config or workflow changed without maintainer approval");
   }
@@ -33,7 +83,8 @@ export function formatCliReport(report: IosRunReport, corpus: RedactCorpus): str
   }
   const failed =
     report.outcomes.filter((o) => !o.passed).length +
-    (report.tamper?.flagged && !report.tamper.approved ? 1 : 0);
+    (report.tamper?.flagged && !report.tamper.approved ? 1 : 0) +
+    (report.checks ?? []).filter((c) => !c.passed).length;
   const total = report.outcomes.length;
   lines.push("");
   lines.push(
@@ -58,12 +109,14 @@ export function formatPrComment(report: IosRunReport, corpus: RedactCorpus, key?
   }
 
   const safeKey = sanitizeCommentKey(key);
+  const extra = selectionLines(report, "md");
   const md = [
     commentMarker(safeKey),
     `## Holdout Verify (${safeKey})`,
     "",
     `**Status:** ${status}`,
     ...(report.simulator ? [`**Simulator:** ${report.simulator}`] : []),
+    ...extra,
     "",
     "| Scenario | Result | Observable |",
     "| --- | --- | --- |",

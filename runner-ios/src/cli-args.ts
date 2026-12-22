@@ -8,6 +8,9 @@ export const BOOLEAN_FLAGS = new Set([
   "keep-simulator",
   "check-tamper",
   "help",
+  "changed-only",
+  "full",
+  "release-check",
 ]);
 
 export interface ParsedArgs {
@@ -70,7 +73,7 @@ export function resolveRunOptions(
       `Choose one scenario source, got: ${explicitSources.map((k) => "--" + k).join(", ")}`,
     );
   }
-  for (const key of ["scenarios-dir", "bundle-file", "bundle-b64", "config", "workspace", "report-out", "device", "os"]) {
+  for (const key of ["scenarios-dir", "bundle-file", "bundle-b64", "config", "workspace", "report-out", "device", "os", "base-ref", "base"]) {
     if (flags[key] === "true") {
       throw new Error(`--${key} requires a value`);
     }
@@ -108,6 +111,10 @@ export function resolveRunOptions(
       device: optional("device"),
       os: optional("os"),
       keepSimulator: flags["keep-simulator"] === "true",
+      changedOnly: flags["changed-only"] === "true",
+      full: flags["full"] === "true",
+      selectionBaseRef: optional("base-ref") ?? "main",
+      releaseCheck: flags["release-check"] === "true",
     },
   };
 }

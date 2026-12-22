@@ -23,7 +23,23 @@ import {
   teardownSimulator,
 } from "./simulator.js";
 import { detectConfigTamper } from "./tamper.js";
-import type { IosRunReport, ScenarioOutcome, TamperResult } from "./types.js";
+import type {
+  GateCheck,
+  IosRunReport,
+  ScenarioOutcome,
+  SelectionSummary,
+  TamperResult,
+} from "./types.js";
+import {
+  FALLBACK_REASONS,
+  filterScenariosByLabels,
+  listChangedFiles,
+  manifestHasTags,
+  selectFeaturesForChanges,
+} from "./selector.js";
+import { buildOnlyTestingArgs } from "./scenario-filter.js";
+import { validateSealedLaunchArguments } from "./sealed-launch.js";
+import { checkSealedLaunchGuards, findReleaseBinaries, scanReleaseBinaries } from "./release-safety.js";
 import { readXcresultOutcomes } from "./xcresult.js";
 
 export interface RunIosHoldoutOptions {
@@ -53,6 +69,14 @@ export interface RunIosHoldoutOptions {
   os?: string;
   /** Skip erasing the Simulator at the end of the run. */
   keepSimulator?: boolean;
+  /** Run only hidden scenarios for features changed since selectionBaseRef. */
+  changedOnly?: boolean;
+  /** Run every hidden scenario; wins over changedOnly. */
+  full?: boolean;
+  /** Base ref for --changed-only (default "main"). */
+  selectionBaseRef?: string;
+  /** Also build Release and scan the binary for sealed launch state strings. */
+  releaseCheck?: boolean;
   deps?: Partial<RunDeps>;
 }
 
@@ -64,6 +88,7 @@ export interface RunDeps {
   teardownSimulator: typeof teardownSimulator;
   runCommand: typeof runCommand;
   readXcresultOutcomes: typeof readXcresultOutcomes;
+  listChangedFiles: typeof listChangedFiles;
 }
 
 const DEFAULT_DEPS: RunDeps = {
@@ -74,6 +99,7 @@ const DEFAULT_DEPS: RunDeps = {
   teardownSimulator,
   runCommand,
   readXcresultOutcomes,
+  listChangedFiles,
 };
 
 export interface RunIosHoldoutResult {
@@ -164,6 +190,50 @@ export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosH
       swiftSources: collectSwiftLeakNeedles(activeScenarioDir, publicAllow),
     });
 
+    const checks: GateCheck[] = [];
+    const sealedStates = config.sealedLaunchStates;
+    const hasSealed = Boolean(sealedStates && Object.keys(sealedStates).length > 0);
+
+    // Sealed launch validator: hidden scenarios may only pass declared launch arguments.
+    const sealedValidation = validateSealedLaunchArguments(activeScenarioDir, sealedStates);
+    if (!sealedValidation.ok) {
+      checks.push({
+        name: "sealed-launch-arguments",
+        passed: false,
+        observable: "a hidden scenario passes a launch argument that is not declared in sealedLaunchStates",
+      });
+    }
+
+    // Release-safety gate: sealed launch handler must be compiled only under #if DEBUG.
+    if (hasSealed) {
+      const guard = checkSealedLaunchGuards(targetDir, sealedStates);
+      checks.push({ name: "sealed-launch-debug-guard", passed: guard.passed, observable: guard.observable });
+    }
+
+    // Selection: decide full vs selective.
+    const selection = await decideSelection({
+      opts,
+      repoDir,
+      targetDir,
+      featureMap: config.featureMap,
+      manifest,
+      scenarioDir: activeScenarioDir,
+      listChanged: deps.listChangedFiles,
+    });
+
+    const gateFailed = checks.some((c) => !c.passed);
+    if (gateFailed) {
+      const report: IosRunReport = {
+        passed: false,
+        outcomes: [],
+        tamper,
+        selection: selection.summary,
+        checks,
+      };
+      return finishReport(report, opts, corpus);
+    }
+
+
     // 1. Discover and pre-boot clean iOS Simulator
     const sim = await deps.discoverSimulator(config.simulatorDevice, config.iosVersion);
     simUdid = sim.udid;
@@ -219,6 +289,7 @@ export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosH
       testDerivedData,
       "-resultBundlePath",
       xcresultPath,
+      ...(selection.onlyTesting ?? []),
       "CODE_SIGNING_ALLOWED=NO",
     ];
 
@@ -248,29 +319,32 @@ export async function runIosHoldout(opts: RunIosHoldoutOptions): Promise<RunIosH
       ];
     }
 
+    // Optional Release build / symbol check.
+    if (hasSealed && (opts.releaseCheck || config.releaseSafety?.releaseBuildCheck)) {
+      checks.push(await runReleaseBuildCheck({
+        targetDir,
+        config,
+        tempDir,
+        simUdid: sim.udid,
+        states: sealedStates!,
+        exec: deps.runCommand,
+      }));
+    } else if (!hasSealed && opts.releaseCheck) {
+      // Nothing declared: nothing to check.
+    }
+
     const tamperFailed = Boolean(tamper?.flagged && !tamper.approved);
-    const passed = !tamperFailed && outcomes.every((o) => o.passed);
+    const passed = !tamperFailed && outcomes.every((o) => o.passed) && checks.every((c) => c.passed);
     const report: IosRunReport = {
       passed,
       outcomes,
       tamper,
       simulator: simLabel,
+      selection: selection.summary,
+      ...(checks.length > 0 ? { checks } : {}),
     };
 
-    const cliText = formatCliReport(report, corpus);
-    const prCommentMd = formatPrComment(report, corpus, opts.commentKey || process.env.HOLDOUT_COMMENT_KEY);
-
-    if (opts.reportMdPath) {
-      fs.mkdirSync(path.dirname(path.resolve(opts.reportMdPath)), { recursive: true });
-      fs.writeFileSync(opts.reportMdPath, prCommentMd, "utf8");
-    }
-    if (opts.reportOutPath) {
-      fs.mkdirSync(path.dirname(path.resolve(opts.reportOutPath)), { recursive: true });
-      const markdown = prCommentMd.replace(/^<!-- holdout-verify-report[^>]*-->\n/, "");
-      fs.writeFileSync(opts.reportOutPath, markdown, "utf8");
-    }
-
-    return { report, cliText, prCommentMd };
+    return finishReport(report, opts, corpus);
   } finally {
     process.off("SIGINT", emergencyCleanup);
     process.off("SIGTERM", emergencyCleanup);
@@ -317,4 +391,119 @@ function findBuiltApp(derivedDataDir: string): string {
     throw new Error("No built .app bundle found in Debug-iphonesimulator");
   }
   return path.join(productsDir, appEntry.name);
+}
+
+function finishReport(
+  report: IosRunReport,
+  opts: RunIosHoldoutOptions,
+  corpus: ReturnType<typeof buildRedactCorpus>,
+): RunIosHoldoutResult {
+  const cliText = formatCliReport(report, corpus);
+  const prCommentMd = formatPrComment(report, corpus, opts.commentKey || process.env.HOLDOUT_COMMENT_KEY);
+
+  if (opts.reportMdPath) {
+    fs.mkdirSync(path.dirname(path.resolve(opts.reportMdPath)), { recursive: true });
+    fs.writeFileSync(opts.reportMdPath, prCommentMd, "utf8");
+  }
+  if (opts.reportOutPath) {
+    fs.mkdirSync(path.dirname(path.resolve(opts.reportOutPath)), { recursive: true });
+    const markdown = prCommentMd.replace(/^<!-- holdout-verify-report[^>]*-->\n/, "");
+    fs.writeFileSync(opts.reportOutPath, markdown, "utf8");
+  }
+  return { report, cliText, prCommentMd };
+}
+
+interface SelectionDecision {
+  summary?: SelectionSummary;
+  onlyTesting?: string[];
+}
+
+async function decideSelection(input: {
+  opts: RunIosHoldoutOptions;
+  repoDir: string;
+  targetDir: string;
+  featureMap: import("./types.js").FeatureMap | undefined;
+  manifest: import("./types.js").IosScenarioManifest;
+  scenarioDir: string;
+  listChanged: typeof listChangedFiles;
+}): Promise<SelectionDecision> {
+  const { opts } = input;
+  const total = Object.keys(input.manifest.scenarios).length;
+  if (opts.full) {
+    const summary: SelectionSummary = { requested: "full", mode: "full", buckets: [] };
+    if (opts.changedOnly) {
+      summary.mode = "fallback";
+      summary.fallbackReason = FALLBACK_REASONS.fullFlag;
+    }
+    return { summary };
+  }
+  if (!opts.changedOnly) {
+    return { summary: { requested: "default", mode: "full", buckets: [] } };
+  }
+  const fallback = (reason: string): SelectionDecision => ({
+    summary: { requested: "changed-only", mode: "fallback", buckets: [], fallbackReason: reason },
+  });
+  if (!input.featureMap) return fallback(FALLBACK_REASONS.noFeatureMap);
+
+  let changed;
+  try {
+    changed = await input.listChanged(input.repoDir, opts.selectionBaseRef || "main");
+  } catch {
+    return fallback(FALLBACK_REASONS.diff);
+  }
+  if (!changed.ok) return fallback(changed.error === "base-ref" ? FALLBACK_REASONS.baseRef : FALLBACK_REASONS.diff);
+
+  const rel = path.relative(input.repoDir, input.targetDir);
+  const targetPrefix = rel && !rel.startsWith("..") && !path.isAbsolute(rel) ? rel.split(path.sep).join("/") : "";
+  const picked = selectFeaturesForChanges(changed.files, input.featureMap, targetPrefix);
+  if (picked.full) return fallback(picked.reason ?? FALLBACK_REASONS.unmapped);
+
+  if (!manifestHasTags(input.manifest)) return fallback(FALLBACK_REASONS.noTags);
+  const selected = filterScenariosByLabels(input.manifest, picked.labels);
+  if (selected.length === 0) return fallback(FALLBACK_REASONS.zeroScenarios);
+  const onlyTesting = buildOnlyTestingArgs(selected, input.manifest, input.scenarioDir);
+  if (!onlyTesting) return fallback(FALLBACK_REASONS.untargetable);
+  return {
+    onlyTesting,
+    summary: {
+      requested: "changed-only",
+      mode: "selective",
+      buckets: picked.buckets,
+      selectedCount: selected.length,
+      totalCount: total,
+    },
+  };
+}
+
+async function runReleaseBuildCheck(input: {
+  targetDir: string;
+  config: { scheme: string; project?: string; workspace?: string };
+  tempDir: string;
+  simUdid: string;
+  states: NonNullable<import("./types.js").IosHoldoutConfig["sealedLaunchStates"]>;
+  exec: typeof runCommand;
+}): Promise<GateCheck> {
+  const dd = path.join(input.tempDir, "ReleaseDerivedData");
+  const args = [
+    "build",
+    ...(input.config.workspace
+      ? ["-workspace", path.resolve(input.targetDir, input.config.workspace)]
+      : ["-project", path.resolve(input.targetDir, input.config.project!)]),
+    "-scheme",
+    input.config.scheme,
+    "-configuration",
+    "Release",
+    "-destination",
+    `id=${input.simUdid}`,
+    "-derivedDataPath",
+    dd,
+    "CODE_SIGNING_ALLOWED=NO",
+  ];
+  const res = await input.exec("xcodebuild", args, { cwd: input.targetDir, allowFailure: true });
+  const binaries = res.code === 0 ? findReleaseBinaries(dd) : [];
+  if (res.code !== 0 || binaries.length === 0) {
+    return { name: "sealed-launch-release-build", passed: false, observable: "Release build for the sealed launch check did not produce an app binary" };
+  }
+  const scan = scanReleaseBinaries({ binaries: binaries.map((b) => fs.readFileSync(b)), states: input.states });
+  return { name: "sealed-launch-release-build", passed: scan.passed, observable: scan.observable };
 }
