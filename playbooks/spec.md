@@ -26,7 +26,7 @@ A one-line pitch from an issue (`idea.yml`), a voice note, or a post. Messy is f
 
 ## Coordinator rules
 
-- The coordinator writes the brief and owns the plan; workers own the code.
+- [Product](../roles/product.md) writes the brief, the coordinator owns the plan, and the [Builder](../roles/builder.md) owns the code.
 - One spec per worker. Split big specs into slices that can run in parallel without touching the same files.
 - Give each worker only what it needs. Keep holdout scenarios out of its context.
 - Prefer a short brief with sharp checks over a long brief with vague goals.
