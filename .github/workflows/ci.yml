@@ -17,5 +17,8 @@ jobs:
         run: |
           npm ci --prefix runner
           npm ci --prefix runner-ios
+      - name: Install Chromium
+        working-directory: runner
+        run: npx playwright install --with-deps chromium
       - name: Unit and integration tests
         run: npm test

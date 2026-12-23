@@ -17,11 +17,19 @@ export interface CliStep {
   extract?: Record<string, string>;
 }
 
+export type BrowserAction = "goto" | "click" | "fill" | "wait_for" | "text" | "screenshot";
+
+export type BrowserWaitState = "attached" | "detached" | "visible" | "hidden";
+
 export interface BrowserStep {
-  action: "goto" | "click" | "fill" | "text" | "screenshot";
+  action: BrowserAction;
   url?: string;
   selector?: string;
   value?: string;
+  text?: string;
+  state?: BrowserWaitState;
+  full_page?: boolean;
+  timeout_ms?: number;
   extract?: Record<string, string>;
 }
 
@@ -45,6 +53,8 @@ export interface Expectation {
   stdout_equals?: string;
   stderr_contains?: string;
   dom_text?: string;
+  url_contains?: string;
+  visible?: boolean;
   screenshot?: boolean;
 }
 
@@ -107,7 +117,15 @@ export interface BrowserResult {
   kind: "browser";
   text?: string;
   screenshot?: boolean;
+  screenshotPath?: string;
   url?: string;
+  title?: string;
+  visible?: boolean;
+}
+
+/** Opaque per-scenario Playwright session. Owned by the browser executor. */
+export interface BrowserSessionHandle {
+  readonly kind: "browser-session";
 }
 
 export type StepResult = HttpResult | CliResult | BrowserResult;
@@ -116,6 +134,7 @@ export interface ScenarioOutcome {
   name: string;
   passed: boolean;
   observable: string;
+  artifacts?: string[];
 }
 
 export interface RunReport {
@@ -133,6 +152,10 @@ export interface ExecutorContext {
   vars: Record<string, string>;
   timeoutMs: number;
   targetEnv?: Record<string, string>;
+  artifactsDir?: string;
+  scenarioName?: string;
+  stepIndex?: number;
+  browserSession?: BrowserSessionHandle;
 }
 
 export interface Executor {

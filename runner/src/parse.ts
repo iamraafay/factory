@@ -1,9 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
-import type { Expectation, HoldoutConfig, Scenario, Step, TargetKind } from "./types.js";
+import type {
+  BrowserAction,
+  BrowserStep,
+  BrowserWaitState,
+  Expectation,
+  HoldoutConfig,
+  Scenario,
+  Step,
+  TargetKind,
+} from "./types.js";
 
 const TARGETS = new Set<TargetKind>(["http", "cli", "browser"]);
+const BROWSER_ACTIONS = new Set<BrowserAction>(["goto", "click", "fill", "wait_for", "text", "screenshot"]);
+const WAIT_STATES = new Set<BrowserWaitState>(["attached", "detached", "visible", "hidden"]);
 
 export function parseTimeoutMs(value: number | string | undefined, fallbackMs: number): number {
   if (value === undefined || value === null || value === "") {
@@ -120,9 +131,39 @@ function parseStep(step: unknown, scenarioName: string, index: number): Step {
   };
   if (raw.http) parsed.http = raw.http as Step["http"];
   if (raw.cli) parsed.cli = raw.cli as Step["cli"];
-  if (raw.browser) parsed.browser = raw.browser as Step["browser"];
+  if (raw.browser) parsed.browser = parseBrowserStep(raw.browser, scenarioName, index);
   if (!parsed.http && !parsed.cli && !parsed.browser) {
     throw new Error(`Scenario ${scenarioName} step ${index} has no executor`);
+  }
+  return parsed;
+}
+
+function parseBrowserStep(raw: unknown, scenarioName: string, index: number): BrowserStep {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new Error(`Scenario ${scenarioName} step ${index} has an invalid browser action`);
+  }
+  const spec = raw as Record<string, unknown>;
+  const action = spec.action;
+  if (typeof action !== "string" || !BROWSER_ACTIONS.has(action as BrowserAction)) {
+    throw new Error(`Scenario ${scenarioName} step ${index} has an invalid browser action`);
+  }
+  const parsed: BrowserStep = { action: action as BrowserAction };
+  if (typeof spec.url === "string") parsed.url = spec.url;
+  if (typeof spec.selector === "string") parsed.selector = spec.selector;
+  if (typeof spec.value === "string") parsed.value = spec.value;
+  if (typeof spec.text === "string") parsed.text = spec.text;
+  if (typeof spec.state === "string") {
+    if (!WAIT_STATES.has(spec.state as BrowserWaitState)) {
+      throw new Error(`Scenario ${scenarioName} step ${index} has an invalid wait state`);
+    }
+    parsed.state = spec.state as BrowserWaitState;
+  }
+  if (typeof spec.full_page === "boolean") parsed.full_page = spec.full_page;
+  if (typeof spec.timeout_ms === "number") parsed.timeout_ms = spec.timeout_ms;
+  if (spec.extract && typeof spec.extract === "object" && !Array.isArray(spec.extract)) {
+    parsed.extract = Object.fromEntries(
+      Object.entries(spec.extract as Record<string, unknown>).map(([k, v]) => [k, String(v)]),
+    );
   }
   return parsed;
 }
@@ -131,5 +172,16 @@ function parseExpect(item: unknown, scenarioName: string, index: number): Expect
   if (!item || typeof item !== "object" || Array.isArray(item)) {
     throw new Error(`Scenario ${scenarioName} expect ${index} is invalid`);
   }
-  return item as Expectation;
+  const raw = item as Record<string, unknown>;
+  const parsed = { ...(raw as Expectation) };
+  if (raw.url_contains !== undefined && typeof raw.url_contains !== "string") {
+    throw new Error(`Scenario ${scenarioName} expect ${index} has an invalid url_contains`);
+  }
+  if (raw.visible !== undefined && typeof raw.visible !== "boolean") {
+    throw new Error(`Scenario ${scenarioName} expect ${index} has an invalid visible flag`);
+  }
+  if (raw.dom_text !== undefined && typeof raw.dom_text !== "string") {
+    throw new Error(`Scenario ${scenarioName} expect ${index} has an invalid dom_text`);
+  }
+  return parsed;
 }

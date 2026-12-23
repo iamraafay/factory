@@ -3,6 +3,13 @@ import path from "node:path";
 import { evaluateExpectation } from "./assert.js";
 import { bootTarget, type BootHandle } from "./boot.js";
 import { collectSecretValues } from "./env.js";
+import {
+  captureFailureScreenshot,
+  closeScenarioSession,
+  closeSharedBrowser,
+  launchSharedBrowser,
+  openScenarioSession,
+} from "./executors/browser.js";
 import { executorTypeForStep, getExecutor } from "./executors/registry.js";
 import { fetchHoldoutScenarios, resolveScenarioSource } from "./fetcher.js";
 import { builtinVars, interpolateValue } from "./interpolate.js";
@@ -15,7 +22,13 @@ import {
 } from "./redact.js";
 import { formatCliReport, formatPrComment, summarizeOutcome } from "./report.js";
 import { detectConfigTamper } from "./tamper.js";
-import type { RunReport, Scenario, ScenarioOutcome, StepResult } from "./types.js";
+import type {
+  BrowserSessionHandle,
+  RunReport,
+  Scenario,
+  ScenarioOutcome,
+  StepResult,
+} from "./types.js";
 
 export interface RunOptions {
   target: string;
@@ -29,6 +42,7 @@ export interface RunOptions {
   baseRef?: string;
   allowConfigChange?: boolean;
   repoDir?: string;
+  artifactsDir?: string;
 }
 
 export interface RunResult {
@@ -50,7 +64,13 @@ export async function runHoldout(opts: RunOptions): Promise<RunResult> {
 
   let fetched: Awaited<ReturnType<typeof fetchHoldoutScenarios>> | undefined;
   let boot: BootHandle | undefined;
+  let sharedBrowser: Awaited<ReturnType<typeof launchSharedBrowser>> | undefined;
+  const artifactsDir = opts.artifactsDir ? path.resolve(opts.artifactsDir) : undefined;
   const cleanup = async () => {
+    if (sharedBrowser) {
+      await closeSharedBrowser(sharedBrowser);
+      sharedBrowser = undefined;
+    }
     if (boot) {
       await boot.stop();
       boot = undefined;
@@ -102,6 +122,9 @@ export async function runHoldout(opts: RunOptions): Promise<RunResult> {
     boot = await bootTarget(targetDir, config);
     const timeoutMs = parseTimeoutMs(config.boot?.timeout, 30_000);
     const outcomes: ScenarioOutcome[] = [];
+    if (scenarios.some((scenario) => scenarioNeedsBrowser(scenario))) {
+      sharedBrowser = await launchSharedBrowser();
+    }
 
     for (const scenario of scenarios) {
       const outcome = await runScenario(scenario, {
@@ -110,6 +133,8 @@ export async function runHoldout(opts: RunOptions): Promise<RunResult> {
         port: boot.port,
         timeoutMs,
         targetEnv: config.boot?.env ?? {},
+        artifactsDir,
+        sharedBrowser,
       });
       outcomes.push(outcome);
     }
@@ -135,6 +160,8 @@ async function runScenario(
     port: number;
     timeoutMs: number;
     targetEnv: Record<string, string>;
+    artifactsDir?: string;
+    sharedBrowser?: Awaited<ReturnType<typeof launchSharedBrowser>>;
   },
 ): Promise<ScenarioOutcome> {
   const vars = builtinVars({
@@ -148,14 +175,25 @@ async function runScenario(
   }
 
   const results: StepResult[] = [];
+  const artifacts: string[] = [];
   const stepIndexByName = new Map<string, number>();
+  let session: BrowserSessionHandle | undefined;
+  let lastIndex = 0;
 
   try {
+    if (scenarioNeedsBrowser(scenario)) {
+      if (!ctx.sharedBrowser) {
+        return summarizeOutcome(scenario.name, false, scenario.observable_failure);
+      }
+      session = await openScenarioSession(ctx.sharedBrowser);
+    }
+
     for (const [index, step] of scenario.steps.entries()) {
+      lastIndex = index;
       const type = executorTypeForStep(step);
       const executor = getExecutor(type);
       if (!executor) {
-        return summarizeOutcome(scenario.name, false, scenario.observable_failure);
+        return await failScenario(scenario, results, artifacts, session, ctx.artifactsDir, lastIndex);
       }
       const result = await executor.run(step, {
         targetDir: ctx.targetDir,
@@ -163,8 +201,15 @@ async function runScenario(
         vars,
         timeoutMs: ctx.timeoutMs,
         targetEnv: ctx.targetEnv,
+        artifactsDir: ctx.artifactsDir,
+        scenarioName: scenario.name,
+        stepIndex: index,
+        browserSession: session,
       });
       results.push(result);
+      if (result.kind === "browser" && result.screenshotPath) {
+        artifacts.push(result.screenshotPath);
+      }
       const key = step.id || step.name;
       if (key) stepIndexByName.set(key, index);
     }
@@ -172,18 +217,43 @@ async function runScenario(
     const passed = scenario.expect.every((exp) =>
       evaluateExpectation(exp, results, stepIndexByName, vars),
     );
-    return summarizeOutcome(
-      scenario.name,
-      passed,
-      scenario.observable_failure || observableFromRuntime(results),
-    );
+    if (!passed) {
+      return await failScenario(scenario, results, artifacts, session, ctx.artifactsDir, lastIndex);
+    }
+    return withArtifacts(summarizeOutcome(scenario.name, true), artifacts);
   } catch {
-    return summarizeOutcome(
+    return await failScenario(scenario, results, artifacts, session, ctx.artifactsDir, lastIndex);
+  } finally {
+    await closeScenarioSession(session);
+  }
+}
+
+async function failScenario(
+  scenario: Scenario,
+  results: StepResult[],
+  artifacts: string[],
+  session: BrowserSessionHandle | undefined,
+  artifactsDir: string | undefined,
+  stepIndex: number,
+): Promise<ScenarioOutcome> {
+  const failureShot = await captureFailureScreenshot(session, artifactsDir, scenario.name, stepIndex);
+  if (failureShot) artifacts.push(failureShot);
+  return withArtifacts(
+    summarizeOutcome(
       scenario.name,
       false,
       scenario.observable_failure || observableFromRuntime(results),
-    );
-  }
+    ),
+    artifacts,
+  );
+}
+
+function withArtifacts(outcome: ScenarioOutcome, artifacts: string[]): ScenarioOutcome {
+  return artifacts.length > 0 ? { ...outcome, artifacts: [...artifacts] } : outcome;
+}
+
+function scenarioNeedsBrowser(scenario: Scenario): boolean {
+  return scenario.target === "browser" || scenario.steps.some((step) => Boolean(step.browser));
 }
 
 function observableFromRuntime(results: StepResult[]): string {
@@ -257,7 +327,12 @@ function finish(report: RunReport, corpus: RedactCorpus, opts: RunOptions): RunR
       JSON.stringify(
         {
           passed: report.passed,
-          outcomes: report.outcomes,
+          outcomes: report.outcomes.map((outcome) => ({
+            name: outcome.name,
+            passed: outcome.passed,
+            observable: outcome.observable,
+            artifacts: outcome.artifacts ?? [],
+          })),
           tamper: report.tamper ?? null,
         },
         null,

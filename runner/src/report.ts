@@ -18,6 +18,9 @@ export function formatCliReport(report: RunReport, corpus: RedactCorpus): string
     } else {
       lines.push(`FAIL  ${outcome.name} — ${outcome.observable}`);
     }
+    for (const artifact of outcome.artifacts ?? []) {
+      lines.push(`  artifact  ${artifact}`);
+    }
   }
   const failed = report.outcomes.filter((o) => !o.passed).length + (report.tamper?.flagged && !report.tamper.approved ? 1 : 0);
   const total = report.outcomes.length;
@@ -49,7 +52,9 @@ export function formatPrComment(report: RunReport, corpus: RedactCorpus, key?: s
   const rows = report.outcomes.map((outcome) => {
     const result = outcome.passed ? "PASS" : "FAIL";
     const observable = outcome.passed ? "—" : outcome.observable;
-    return `| ${escapeCell(outcome.name)} | ${result} | ${escapeCell(observable)} |`;
+    const artifacts = (outcome.artifacts ?? []).map((name) => escapeCell(name)).join(", ");
+    const detail = artifacts ? `${observable} (${artifacts})` : observable;
+    return `| ${escapeCell(outcome.name)} | ${result} | ${escapeCell(detail)} |`;
   });
   if (report.tamper?.flagged && !report.tamper.approved) {
     rows.unshift(
