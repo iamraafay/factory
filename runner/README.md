@@ -1,8 +1,8 @@
 # Holdout Verify Runner (v0.1)
 
 Black-box acceptance gate for agent PRs. Hidden scenarios live outside the
-coding agent's workspace. The runner boots the real build, executes HTTP and
-CLI scenarios, and reports only observable pass/fail results.
+coding agent's workspace. The runner boots the real build, executes HTTP, CLI,
+and headless browser scenarios, and reports only observable pass/fail results.
 
 ## Why
 
@@ -27,9 +27,13 @@ examples/
 
 ```bash
 npm install --prefix runner
+npx --prefix runner playwright install chromium
 npm run build --prefix runner
 node runner/dist/cli.js run --target examples/tasks-api --scenarios examples/holdout-demo-scenarios/http
 ```
+
+Pass `--artifacts-dir <dir>` to write browser screenshots. Filenames use the
+scenario name and step index only.
 
 Exit code `0` means every scenario passed. Any failure is non-zero.
 
@@ -75,9 +79,59 @@ expect:
       title: "Holdout {{unique}}"
 ```
 
-Supported executors in v0.1: `http`, `cli`. `browser` is available when
-Playwright is already installed. Extra executors can be added with
-`registerExecutor()`.
+Supported executors: `http`, `cli`, and `browser` (Playwright Chromium). Extra
+executors can be added with `registerExecutor()`.
+
+Browser steps share one Chromium process for the run and get a fresh isolated
+context per scenario, so cookies, storage, and DOM state carry across steps:
+
+```yaml
+name: login-form-reaches-welcome
+target: browser
+observable_failure: "submitted the login form, welcome page is missing"
+steps:
+  - id: open
+    browser:
+      action: goto
+      url: /
+  - id: fill-name
+    browser:
+      action: fill
+      selector: "#name"
+      value: "Holdout {{unique}}"
+  - id: submit
+    browser:
+      action: click
+      selector: "button[type=submit]"
+  - id: wait
+    browser:
+      action: wait_for
+      selector: "#welcome"
+      state: visible
+  - id: heading
+    browser:
+      action: text
+      selector: "#welcome"
+      extract:
+        title: title
+        href: attr:href
+  - id: shot
+    browser:
+      action: screenshot
+      full_page: true
+expect:
+  - step: heading
+    dom_text: "Holdout"
+    url_contains: /welcome
+    visible: true
+  - step: shot
+    screenshot: true
+```
+
+Browser actions: `goto`, `click`, `fill`, `wait_for` (selector plus optional
+`state` or `text`), `text`, and `screenshot` (optional `full_page`). Extract
+`text`, `url`, `title`, `attr:<name>`, or `attribute`. Each step may set
+`timeout_ms`; otherwise the boot timeout is used.
 
 Variables use `{{name}}` and can be extracted from one step for later steps.
 

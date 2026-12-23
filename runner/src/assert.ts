@@ -42,6 +42,12 @@ export function evaluateExpectation(
   if (exp.dom_text !== undefined) {
     if (result.kind !== "browser" || !(result.text || "").includes(String(exp.dom_text))) return false;
   }
+  if (exp.url_contains !== undefined) {
+    if (result.kind !== "browser" || !(result.url || "").includes(String(exp.url_contains))) return false;
+  }
+  if (exp.visible !== undefined) {
+    if (result.kind !== "browser" || Boolean(result.visible) !== Boolean(exp.visible)) return false;
+  }
   if (exp.screenshot) {
     if (result.kind !== "browser" || !result.screenshot) return false;
   }

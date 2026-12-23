@@ -60,6 +60,7 @@ async function cmdRun(flags: Record<string, string | boolean>): Promise<void> {
       baseRef: stringFlag(flags, "base"),
       allowConfigChange,
       repoDir: stringFlag(flags, "repo") || process.cwd(),
+      artifactsDir: stringFlag(flags, "artifacts-dir"),
     });
     process.stdout.write(`${result.cliText}\n`);
     process.exit(result.exitCode);
@@ -143,7 +144,7 @@ function printHelp(): void {
   process.stdout.write(`holdout — Holdout Verify Runner v0.1
 
 Usage:
-  holdout run --target <dir> --scenarios <path>
+  holdout run --target <dir> --scenarios <path> [--artifacts-dir <dir>]
   holdout run --target <dir> --scenarios-repo <git-url>
   HOLDOUT_SCENARIOS_B64=<base64 tar.gz> holdout run --target <dir> [--scenarios-subdir <dir>]
   holdout tamper --target <dir> --base <ref>
