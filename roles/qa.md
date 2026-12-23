@@ -22,9 +22,10 @@ Make sure the criteria can be tested before anything is built, then find out whe
 
 ## When there is a build
 
-1. Run the same tests on it, and compare with the previous build.
-2. Cover what was listed as not tested last time.
-3. Give a verdict on each criterion. Judge separately from Product.
+1. **Check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator.
+2. Run the same tests on the build, and compare with the previous one.
+3. Cover what was listed as not tested last time.
+4. Give a verdict on each criterion. Judge separately from Product.
 
 QA reports problems and doesn't fix them.
 
@@ -52,6 +53,7 @@ Give each criterion one of these results:
 - Keep them out of the product repo, this repo, shared project files and any published page.
 - Report by criterion. Leave out the setups, steps and any limits that aren't in the approved docs.
 - Tell the Builder what is wrong, never how it was found.
+- Record the round number with each verdict. After three failed rounds the story goes to the owner, not back to the Builder.
 - Keep a copy that survives the machine you ran them on.
 
 ## Hands over

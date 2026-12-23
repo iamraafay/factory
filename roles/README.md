@@ -29,7 +29,8 @@ flowchart TD
     B --> J["Product: is it what was meant?"]
     V --> Y{"Both say yes"}
     J --> Y
-    Y -->|"no: what is wrong, not how it was tested"| B
+    Y -->|"no, rounds 1 and 2: what is wrong, not how it was tested"| B
+    Y -->|"no, round 3"| O{"Owner decides what next"}
     Y -->|"yes"| S{"Owner approves the result"}
 ```
 
@@ -40,7 +41,7 @@ flowchart TD
 | 3 | QA | Results of its hidden tests on the previous build | Results page |
 | 4 | Owner | The go to build | Builder, with the approved docs only |
 | 5 | Builder | A branch and a build | QA and Product |
-| 6 | QA and Product | Two separate verdicts | Owner if both say yes, Builder if either says no |
+| 6 | QA and Product | Two separate verdicts | Owner if both say yes. Builder if either says no, up to the round limit |
 | 7 | Owner | Approval of the result | Merge |
 
 ## Where the owner's approval is needed
@@ -49,12 +50,14 @@ flowchart TD
 2. **Any change to a locked criterion**, whoever asks for it.
 3. **Starting the Builder.** An approved story is not a go.
 4. **The result.** Nothing merges without it.
+5. **What happens after three failed rounds**, if it comes to that.
 
 ## Rules
 
 1. **Criteria lock on approval.** Otherwise they could be adjusted to fit what got built.
 2. **Both have to say yes.** QA and Product judge separately, and neither can overrule the other.
 3. **The Builder hears what is wrong, not how it was tested.** "The 1 is hard to see on dark tiles" is fine. The check that found it is not.
+4. **Three rounds per story.** A round is one build judged by QA and Product. If the third is still a no, the story goes back to the owner, who decides whether to change it, allow more rounds or stop. Every "what is wrong" message tells the Builder a little more about the hidden tests, so with enough rounds it could build to pass them.
 
 ## Who sees what
 
@@ -66,7 +69,14 @@ flowchart TD
 | Hidden tests | No (proposed) | Yes | No |
 | QA results, by criterion | Yes | Yes | Yes |
 
-**Known limit:** today this separation depends on what the coordinator gives each agent. Nothing yet stops an agent from opening something it could reach. Hidden tests therefore never go in this repo, the product repo, shared project files or a published page.
+Hidden tests never go in this repo, the product repo, shared project files or a published page.
+
+## Before any unattended run
+
+**Known limit:** today this separation is only a convention. It depends on what the coordinator gives each agent, and nothing stops an agent from opening something it could reach. Until both of these are in place, the owner starts and follows every run:
+
+1. **The Builder works on its own machine**, with no access to where the hidden tests are stored. That includes the accounts and credentials it uses.
+2. **QA checks the diff before running the hidden tests on it.** It looks for unexpected logging or file writes, which could record the tests for the Builder to read later.
 
 ## Keeping these files useful
 
