@@ -28,7 +28,7 @@ The Builder starts only when the owner says go. This role hasn't been run yet, s
 4. **Leave the locked docs alone.** If a criterion can't be met as written, say why.
 5. **Write normal tests for your work and run the existing ones.** They are useful, but they don't count as verification.
 6. **Hand over a build** that QA and Product can run, with its commit.
-7. **Fix what comes back**, then hand over a new build. A story gets three rounds, then it goes back to the owner.
+7. **Fix what comes back**, then hand over a new build. **Agreed:** a story gets three rounds, then it goes back to the owner.
 8. **Raise the build number for every build**, so that no two builds look the same.
 
 ## Hands over

@@ -22,10 +22,10 @@ Make sure the criteria can be tested before anything is built, then find out whe
 
 ## When there is a build
 
-1. **Check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator.
+1. **Proposed: check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator.
 2. Run the same tests on the build, and compare with the previous one.
 3. Cover what was listed as not tested last time.
-4. Give a verdict on each criterion. Judge separately from Product.
+4. Give a verdict on each criterion. Judge separately from Product. Note any [sign that the separation failed](README.md#known-limit-and-when-to-revisit-it).
 
 QA reports problems and doesn't fix them.
 

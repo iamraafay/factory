@@ -71,12 +71,18 @@ flowchart TD
 
 Hidden tests never go in this repo, the product repo, shared project files or a published page.
 
-## Before any unattended run
+## Known limit, and when to revisit it
 
-**Known limit:** today this separation is only a convention. It depends on what the coordinator gives each agent, and nothing stops an agent from opening something it could reach. Until both of these are in place, the owner starts and follows every run:
+Today this separation is only a convention. It depends on what the coordinator gives each agent, and nothing stops an agent from opening something it could reach. The owner has accepted that for now, and the Builder doesn't need its own machine.
 
-1. **The Builder works on its own machine**, with no access to where the hidden tests are stored. That includes the accounts and credentials it uses.
-2. **QA checks the diff before running the hidden tests on it.** It looks for unexpected logging or file writes, which could record the tests for the Builder to read later.
+Bring it back to the owner if a run shows any of these:
+
+- The Builder opened, or could have opened, the hidden tests.
+- The code seems written to suit the tests: it handles particular test cases, or behaves differently while being tested.
+- The diff has logging or file writes that the story doesn't explain.
+- A build passes QA, but Product or the owner finds it doesn't do what the criteria say.
+
+QA and Product note any of these with their verdict, so there is evidence to decide on.
 
 ## Keeping these files useful
 
