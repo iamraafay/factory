@@ -24,6 +24,8 @@ flowchart LR
 4. **Shift-Left** — every correction to an agent is encoded as a type, lint, CI check, or verification skill. See [playbooks/shift-left.md](playbooks/shift-left.md).
 5. **Ship Log & Demo** — merged, verified work becomes a dated entry and an X-ready demo. See [playbooks/ship-log.md](playbooks/ship-log.md).
 
+Three separate agents run the loop: Product, QA and Builder. Who hands what to whom, and where the owner approves, is in [roles/README.md](roles/README.md).
+
 Rule zero: fix the loop before you automate it. Autonomous triggers come only after the loop has verified its own output on 1–2 real projects.
 
 ## Repo layout
@@ -47,6 +49,7 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 ├── scripts/demo.mjs          # one-command cheat-vs-real demo
 ├── announcements/
 │   └── 001-factory-journey-begins.md  # draft X thread (unposted until approved)
+├── roles/                    # who does what: Product, QA, Builder, and the flow between them
 ├── playbooks/
 │   ├── spec.md               # first mile: idea -> brief
 │   ├── verify.md             # verification gates
