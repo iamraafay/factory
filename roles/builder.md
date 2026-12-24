@@ -36,6 +36,8 @@ The Builder starts only when the owner says go. This role hasn't been run yet, s
 
 - To QA and Product, through the coordinator: the branch, commit and build, what changed, and anything unfinished.
 
+**Agreed:** the Builder has no say in the [story debate](README.md#the-story-debate), in any form.
+
 The Builder doesn't declare the story done and doesn't merge. QA and Product both have to say yes, and then the owner approves.
 
 ## Lessons

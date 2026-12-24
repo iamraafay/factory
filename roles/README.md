@@ -52,7 +52,10 @@ flowchart TD
 
 ## The story debate
 
-Before a story locks, reviewers argue against it. QA is one of the reviewers.
+Before a story locks, reviewers argue against it.
+
+- **Agreed:** the Builder has no say in the debate, in any form. It doesn't review the story, and no other agent speaks for it.
+- **Proposed:** QA is the only reviewer for the trial.
 
 1. **It starts once the owner has approved the prototype.** Reviewers check the story against that prototype. If Product has misunderstood the owner, reviewers working from the same description could miss it, so the owner looks first.
 2. **Whoever raises a blocker clears it.** Product fixes the story or explains why it's right, but can't dismiss a blocker. Otherwise it would be judging its own work.
