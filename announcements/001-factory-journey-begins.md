@@ -27,6 +27,4 @@ The PR only gets observable failures: "created an item, reloaded, it's gone." Ne
 I'm starting here because every other project in the factory needs a gate the agent can't game. Spec: https://github.com/iamraafay/factory/blob/main/ideas/001-holdout-verify-runner.md
 
 **5/**
-Carry, my puzzle game, is part of this. It's a real product, so it'll run through the factory and show where the loop breaks.
-
 I'll post the ship log as I go, including the parts that don't work yet.
