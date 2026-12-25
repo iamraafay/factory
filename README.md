@@ -18,15 +18,29 @@ flowchart LR
     D -. "corrections become checks" .-> C
 ```
 
-1. **Intake & Spec** — a raw idea becomes a tight, agent-ready brief. See [playbooks/spec.md](playbooks/spec.md).
+1. **Intake & Spec** — a raw idea becomes a tight, agent-ready brief. See [skills/factory/playbooks/spec.md](skills/factory/playbooks/spec.md).
 2. **Isolated Cloud Workers** — each task runs in its own VM or worktree so runs never collide. The coordinator owns the plan, not the code.
-3. **Verification Gate** — tests, CI, holdout scenarios, and live checks must pass before human review. See [playbooks/verify.md](playbooks/verify.md).
-4. **Shift-Left** — every correction to an agent is encoded as a type, lint, CI check, or verification skill. See [playbooks/shift-left.md](playbooks/shift-left.md).
-5. **Ship Log & Demo** — merged, verified work becomes a dated entry and an X-ready demo. See [playbooks/ship-log.md](playbooks/ship-log.md).
+3. **Verification Gate** — tests, CI, holdout scenarios, and live checks must pass before human review. See [skills/factory/playbooks/verify.md](skills/factory/playbooks/verify.md).
+4. **Shift-Left** — every correction to an agent is encoded as a type, lint, CI check, or verification skill. See [skills/factory/playbooks/shift-left.md](skills/factory/playbooks/shift-left.md).
+5. **Ship Log & Demo** — merged, verified work becomes a dated entry and an X-ready demo. See [skills/factory/playbooks/ship-log.md](skills/factory/playbooks/ship-log.md).
 
-Three separate agents run the loop: Product, QA and Builder. Who hands what to whom, and where the owner approves, is in [roles/README.md](roles/README.md).
+Three separate agents run the loop: Product, QA and Builder. Who hands what to whom, and where the owner approves, is in [skills/factory/flow.md](skills/factory/flow.md).
 
 Rule zero: fix the loop before you automate it. Autonomous triggers come only after the loop has verified its own output on 1–2 real projects.
+
+## Use it in your project
+
+The factory comes as an agent skill, for any kind of software and any coding agent that supports skills. In your project, run:
+
+```bash
+npx skills add iamraafay/factory@v0.3.0
+```
+
+Commit the files it adds, then tell your agent: "Use the factory for this story." Agents without skill support can read the same files, starting with `SKILL.md`.
+
+- **To update,** run the command again with the new [version](https://github.com/iamraafay/factory/releases), then review and commit the change. Your project stays on its version until you do.
+- **To change a default,** such as where specs go, add a "Factory settings" section to your agent instructions. The [settings](skills/factory/SKILL.md#project-settings) are listed in the skill.
+- **To run hidden tests automatically,** add a [test runner](skills/factory/test-runners.md). This is optional. There is one for websites, web APIs and command-line tools, and one for iPhone and iPad apps.
 
 ## Repo layout
 
@@ -35,7 +49,6 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 ├── README.md
 ├── LICENSE
 ├── ideas/
-│   ├── _TEMPLATE.md          # spec template for every idea
 │   ├── 000-factory-v0.md     # the factory itself
 │   ├── 001-holdout-verify-runner.md        # holdout acceptance gate for agent PRs
 │   ├── 002-holdout-verify-runner-swift.md  # Swift & iOS Simulator holdout gate
@@ -46,15 +59,18 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 │   ├── holdout-secrets.md    # hidden holdout scenarios as an encrypted Actions secret
 │   └── holdout-ios.md        # hidden iOS XCUITest scenarios on macOS Simulator CI
 ├── examples/                 # sample HTTP/CLI targets + public demo fixtures
-├── scripts/demo.mjs          # one-command cheat-vs-real demo
+├── scripts/
+│   ├── demo.mjs              # one-command cheat-vs-real demo
+│   └── check-release.mjs     # one version everywhere, and a skill that works on its own
 ├── announcements/
 │   └── 001-factory-journey-begins.md  # draft X thread (unposted until approved)
-├── roles/                    # who does what: Product, QA, Builder, and the flow between them
-├── playbooks/
-│   ├── spec.md               # first mile: idea -> brief
-│   ├── verify.md             # verification gates
-│   ├── shift-left.md         # encode corrections
-│   └── ship-log.md           # last mile: ship log + X posts
+├── skills/factory/           # the skill a project installs
+│   ├── SKILL.md              # where an agent starts, and the project settings
+│   ├── flow.md               # who hands what to whom, and where the owner approves
+│   ├── test-runners.md       # how to add a runner to a project
+│   ├── roles/                # Product, QA, Builder
+│   ├── playbooks/            # spec, verify, shift-left, ship log
+│   └── templates/idea.md     # spec template for every idea
 ├── shiplog/
 │   └── YYYY-MM-DD.md         # dated build-in-public entries
 └── .github/
@@ -92,6 +108,11 @@ pass/fail results. Full steps: [docs/holdout-secrets.md](docs/holdout-secrets.md
 | — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Shipped | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
 
 Have an idea? Open an issue with the **New Idea** form.
+
+## Releasing a version
+
+1. Set the new number everywhere the release check looks. `npm run check-release` lists any place that was missed.
+2. Merge to `main`, then tag that commit `vX.Y.Z` and publish a GitHub release with what changed.
 
 ## Inspirations
 

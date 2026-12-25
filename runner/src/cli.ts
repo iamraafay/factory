@@ -141,7 +141,7 @@ function sanitizeError(message: string): string {
 }
 
 function printHelp(): void {
-  process.stdout.write(`holdout — Holdout Verify Runner v0.1
+  process.stdout.write(`holdout — Holdout Verify Runner
 
 Usage:
   holdout run --target <dir> --scenarios <path> [--artifacts-dir <dir>]

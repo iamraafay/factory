@@ -23,7 +23,7 @@ What this deliberately does not do. At least three.
 
 ## Demoable Output
 
-What makes a compelling 15–30 second demo or X post? Describe the exact shot: start state, one action, visible result.
+What makes a compelling 15–30 second demo? Describe the exact shot: start state, one action, visible result.
 
 ## Verification Gate / Holdout Scenarios
 

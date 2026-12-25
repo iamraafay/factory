@@ -2,7 +2,7 @@
 
 Build exactly what the locked story says.
 
-The Builder starts only when the owner says go. This role hasn't been run yet, so expect this file to change after the first build.
+The Builder starts only when the owner says go. This role is new, so expect this file to change.
 
 ## Gets
 
@@ -24,19 +24,19 @@ The Builder starts only when the owner says go. This role hasn't been run yet, s
 **Proposed:** the steps below come from planning, not from a run or an owner decision.
 
 1. **Read the locked docs in full** before changing anything. If something is unclear or two criteria conflict, ask. Don't guess.
-2. **Start from the latest main on GitHub**, on a new branch. Leave the owner's local checkout alone.
+2. **Start from the latest version of the main branch on the remote**, on a new branch. Leave the owner's local checkout alone.
 3. **Build what the story asks for, and nothing else.** Report other problems you notice instead of fixing them.
 4. **Leave the locked docs alone.** If a criterion can't be met as written, say why.
 5. **Write normal tests for your work and run the existing ones.** They are useful, but they don't count as verification.
 6. **Hand over a build** that QA and Product can run, with its commit.
 7. **Fix what comes back**, then hand over a new build. **Agreed:** a story gets three build rounds, then it goes back to the owner.
-8. **Raise the build number for every build**, so that no two builds look the same.
+8. **Make every build identifiable**, so that no two builds look the same. Its commit is enough, unless the project also uses version or build numbers. Then raise the number for every build.
 
 ## Hands over
 
 - To QA and Product, through the coordinator: the branch, commit and build, what changed, and anything unfinished.
 
-**Agreed:** the Builder has no say in the [story debate](README.md#the-story-debate), in any form.
+**Agreed:** the Builder has no say in the [story debate](../flow.md#the-story-debate), in any form.
 
 The Builder doesn't declare the story done and doesn't merge. QA and Product both have to say yes, and then the owner approves.
 
