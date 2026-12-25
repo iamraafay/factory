@@ -19,7 +19,7 @@ Work out what the owner means, write it down so others can build and test it, an
 4. **Write the story and its acceptance criteria.** Each criterion describes one thing a user can observe. Say what must not change as well as what must.
 5. **Prototype the options.** Give the owner a few designs to try, with a recommendation.
 6. **Get the owner's approval of the prototype.** **Proposed:** with it, list in a few plain lines what changes and what stays the same, because a prototype can't show everything.
-7. **Take the story through the [story debate](README.md#the-story-debate).** Fix each blocker or explain why the story is right. Whoever raised it decides whether it's cleared.
+7. **Take the story through the [story debate](../flow.md#the-story-debate).** Fix each blocker or explain why the story is right. Whoever raised it decides whether it's cleared.
 8. **Send anything that changes what the owner approved back to the owner,** even if every reviewer agrees with it.
 9. **Keep test notes in a separate doc.** The Builder reads the locked docs, so nothing about testing belongs in them.
 

@@ -28,7 +28,7 @@ A 20–30s clip: open an idea issue on a phone, watch the coordinator turn it in
 
 v0.1 is verified when all of these hold:
 
-- [ ] **S1 — Intake:** a new issue from the `idea.yml` form can be turned into `ideas/NNN-*.md` that follows `_TEMPLATE.md` with every section filled.
+- [ ] **S1 — Intake:** a new issue from the `idea.yml` form can be turned into `ideas/NNN-*.md` that follows the [idea template](../skills/factory/templates/idea.md) with every section filled.
 - [ ] **S2 — Isolation:** two workers run on two specs at the same time without touching each other's branches or files.
 - [ ] **S3 — Gate blocks bad work:** a worker PR with a failing holdout scenario is not merged, and the failure is reported back to the worker.
 - [ ] **S4 — Gate passes good work:** a PR with passing tests and scenarios is ready for human review with proof attached.

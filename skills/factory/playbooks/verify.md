@@ -13,11 +13,11 @@ No work reaches human review until it passes its gate. The gate is defined in th
 
 1. [QA](../roles/qa.md) writes scenarios from the locked criteria, before the build starts. Each is one observable behavior.
 2. Store them where the worker can't see them in its run (a separate folder, CI-only job, or a private location). The result is visible to everyone; the content isn't.
-3. The worker opens a PR. CI runs layers 1–3.
+3. The worker opens a PR, or hands over its branch if the project doesn't use them. CI runs layers 1–3. Without CI, run each with the command in the spec.
 4. A verifier (agent or CI job) runs layer 4 and attaches proof to the PR.
 5. On failure the report goes back to the worker. It fixes and re-runs. Humans are not pulled in yet.
 6. On pass the PR is marked ready, with proof, for human review.
-7. Reviewer approves, merges, and the result goes to the [ship log](ship-log.md).
+7. Reviewer approves, merges, and the result goes to the [ship log](ship-log.md) if the project keeps one.
 
 ## Rules
 
@@ -29,6 +29,8 @@ No work reaches human review until it passes its gate. The gate is defined in th
 
 ## Platform examples
 
+To run the holdout scenarios automatically, see [test runners](../test-runners.md).
+
 | Kind | Live check |
 |------|------------|
 | Web | Headless browser walks the main flow; screenshot attached |
@@ -39,4 +41,4 @@ No work reaches human review until it passes its gate. The gate is defined in th
 
 ## Done means
 
-All gate items in the spec are checked, proof is linked in the PR, and CI is green.
+All gate items in the spec are checked, proof is linked in the PR or handover, and CI is green if the project has it.

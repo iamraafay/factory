@@ -1,4 +1,4 @@
-# Holdout Verify Runner (v0.1)
+# Holdout Verify Runner
 
 Black-box acceptance gate for agent PRs. Hidden scenarios live outside the
 coding agent's workspace. The runner boots the real build, executes HTTP, CLI,
@@ -164,7 +164,7 @@ secret env values.
 ## GitHub Action
 
 ```yaml
-- uses: iamraafay/factory/runner@main
+- uses: iamraafay/factory/runner@v0.3.0
   with:
     target: .
     scenarios-repo: ${{ secrets.HOLDOUT_REPO }}
@@ -174,7 +174,7 @@ secret env values.
 Secret-based setup, with no separate private repo:
 
 ```yaml
-- uses: iamraafay/factory/runner@main
+- uses: iamraafay/factory/runner@v0.3.0
   with:
     target: examples/tasks-api
     scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}

@@ -4,15 +4,15 @@ Turn a raw idea into a brief an agent can execute without asking questions.
 
 ## Input
 
-A one-line pitch from an issue (`idea.yml`), a voice note, or a post. Messy is fine.
+A one-line pitch from an issue, a voice note, or a message. Messy is fine.
 
 ## Steps
 
-1. **Copy the template.** `ideas/_TEMPLATE.md` → `ideas/NNN-short-name.md`. NNN is the next free number.
+1. **Copy the template.** [`templates/idea.md`](../templates/idea.md) → `ideas/NNN-short-name.md`, or wherever the [project settings](../SKILL.md#project-settings) say. NNN is the next free number.
 2. **Write the problem first.** One paragraph: who hurts, how often, what they do today. If you can't, the idea isn't ready. Set status `draft` and stop.
 3. **Name the user.** One specific first user, not "everyone".
 4. **List non-goals.** At least three. This is the cheapest way to cut scope.
-5. **Define the demo.** What is the 15–30s clip or X post? Work backward from it. If the demo is boring, shrink or change the idea.
+5. **Define the demo.** What would you show someone in 15–30 seconds? Work backward from it. If the demo is boring, shrink or change the idea.
 6. **Write the gate.** Exact checks that must pass before merge. See [verify.md](verify.md). A spec without a gate is not done.
 7. **Pick the stack.** Prefer what the worker can run and verify in a clean VM. Any platform is fine if it can be checked.
 8. **Set status to `specced`** and link the issue.

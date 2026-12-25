@@ -4,9 +4,9 @@ Three separate agents take a change from idea to verified build. One agent never
 
 | Role | Question it answers | File |
 |---|---|---|
-| Product | Is this what the owner meant? | [product.md](product.md) |
-| QA | Does it work? | [qa.md](qa.md) |
-| Builder | None. It builds, and others judge. | [builder.md](builder.md) |
+| Product | Is this what the owner meant? | [product.md](roles/product.md) |
+| QA | Does it work? | [qa.md](roles/qa.md) |
+| Builder | None. It builds, and others judge. | [builder.md](roles/builder.md) |
 
 Two more take part without a role file:
 
@@ -100,7 +100,7 @@ These details fill gaps in the idea, and the owner hasn't been asked about them 
 | Hidden tests | No (proposed) | Yes | No |
 | QA results, by criterion | Yes | Yes | Yes |
 
-Hidden tests never go in this repo, the product repo, shared project files or a published page.
+Hidden tests never go in the product repo, the factory repo, shared project files or a published page.
 
 ## Known limit, and when to revisit it
 
@@ -117,6 +117,6 @@ QA and Product note any of these with their verdict, so there is evidence to dec
 
 ## Keeping these files useful
 
-When a run teaches us something about a role, add it to that role's Lessons with what went wrong and what to do instead. If a check can prevent it, build the check: see [shift-left](../playbooks/shift-left.md).
+When a run teaches us something about a role, add it to that role's Lessons with what went wrong and what to do instead. In a project that installed the factory, propose the lesson to the [factory repo](https://github.com/iamraafay/factory) instead, because an update replaces these files. Keep anything private to the project out of it. If a check can prevent it, build the check: see [shift-left](playbooks/shift-left.md).
 
-These files say who does what. The [playbooks](../playbooks) say how to do each stage.
+These files say who does what. The [playbooks](playbooks) say how to do each stage.

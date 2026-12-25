@@ -55,8 +55,7 @@ The same runner works on your Mac with no GitHub environment variables. Local mo
 One-time setup:
 
 ```bash
-git clone https://github.com/iamraafay/factory.git ~/factory
-git -C ~/factory checkout ios-runner-local-macos
+git clone --branch v0.3.0 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner-ios
 ```
 

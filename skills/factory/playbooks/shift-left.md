@@ -19,7 +19,7 @@ Pick the earliest, most automatic option that works.
 3. **Reproduce.** Write the smallest failing check that catches it.
 4. **Encode.** Land the check in the earliest layer from the list above.
 5. **Prove.** Revert the fix locally and confirm the new check fails. Then restore.
-6. **Record.** One line in the ship log: what slipped, what now blocks it.
+6. **Record.** One line in the ship log, or the PR if there isn't one: what slipped, what now blocks it.
 
 ## Example
 

@@ -15,12 +15,12 @@ Make sure the criteria can be tested before anything is built, then find out whe
 
 ## Before the build
 
-1. **Argue against the story in the [story debate](README.md#the-story-debate).** Check that each criterion is clear, testable, consistent with the others and true to the approved prototype and the current product. Look for cases they miss.
+1. **Argue against the story in the [story debate](../flow.md#the-story-debate).** Check that each criterion is clear, testable, consistent with the others and true to the approved prototype and the current product. Look for cases they miss.
 2. **Raise problems as blockers, with suggested wording.** Product updates the docs. QA doesn't edit them. Clear your own blockers once they're resolved, and nobody else's.
 3. **Share objections, not tests.** Say what is unclear or missing, never how you plan to test it.
 4. **Suggest wording, not new behavior.** If a fix would change what the owner approved, say so, and it goes to the owner.
 5. **Write your own test cases** from the locked criteria. Keep them hidden: see [Hidden tests](#hidden-tests).
-6. **Find the previous build.** Always look for the latest build that is already available, and use it as the baseline. Record its version, commit and date. Make your own build from source only if none exists, and say that you did.
+6. **Find the previous build.** Always look for the latest build that is already available, and use it as the baseline. Record its commit and date, and its version if it has one. Make your own build from source only if none exists, and say that you did.
 7. **Run the tests on the previous build.** Checks on existing behavior should pass, and checks on the new behavior should fail. Anything else is a finding about the criteria, the test or the product. The story is locked by now, so the owner approves any change to the criteria.
 
 ## When there is a build
@@ -28,7 +28,7 @@ Make sure the criteria can be tested before anything is built, then find out whe
 1. **Proposed: check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator.
 2. Run the same tests on the build, and compare with the previous one.
 3. Cover what was listed as not tested last time.
-4. Give a verdict on each criterion. Judge separately from Product. Note any [sign that the separation failed](README.md#known-limit-and-when-to-revisit-it).
+4. Give a verdict on each criterion. Judge separately from Product. Note any [sign that the separation failed](../flow.md#known-limit-and-when-to-revisit-it).
 
 QA reports problems and doesn't fix them.
 
@@ -36,7 +36,7 @@ QA reports problems and doesn't fix them.
 
 Each project has **one results page**. Update it after every run, newest first, and keep the earlier runs. Each run shows:
 
-- the build tested and the build it was compared with: version, commit and date
+- the build tested and the build it was compared with: commit and date, and version if it has one
 - a result for each criterion
 - what a user would see where something failed
 - bugs found
@@ -53,7 +53,7 @@ Give each criterion one of these results:
 
 ## Hidden tests
 
-- Keep them out of the product repo, this repo, shared project files and any published page.
+- Keep them out of the product repo, the factory repo, shared project files and any published page.
 - Report by criterion. Leave out the setups, steps and any limits that aren't in the locked docs.
 - Tell the Builder what is wrong, never how it was found.
 - Record the round number with each verdict. After three failed build rounds the story goes to the owner, not back to the Builder.

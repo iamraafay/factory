@@ -1,6 +1,6 @@
 # Playbook: ship log (last mile)
 
-Verified work becomes a dated entry and a public post. If it isn't logged, it didn't ship.
+Optional: a project turns this on in its [settings](../SKILL.md#project-settings). Verified work becomes a dated entry and, if the project also posts in public, a draft post.
 
 ## What triggers an entry
 
@@ -27,7 +27,7 @@ One file per day: `shiplog/YYYY-MM-DD.md`. Append to it if the day already has o
 ## Next
 - The one to three things next.
 
-## X post
+## Post (only if the project posts in public)
 > Draft post, ready to paste.
 ```
 
@@ -38,16 +38,16 @@ One file per day: `shiplog/YYYY-MM-DD.md`. Append to it if the day already has o
 3. Write 1–3 bullets per item. Facts, links, numbers. No adjectives.
 4. Add what you learned. If nothing, say so.
 5. Add the single next step.
-6. Draft the X post (below). The owner posts it.
-7. Update the project table in the README and the status in the idea file.
+6. If the project posts in public, draft the post (below). The owner posts it.
+7. Update the status in the idea file, and any project list the README keeps.
 
-## X post shape
+## Post shape
 
 - **Line 1:** the result, in plain words.
 - **Line 2:** how it's verified or what's interesting.
 - **Media:** a 15–30s clip or one screenshot of the real thing running.
 - **Link:** the repo or the day's entry.
-- Keep it under 280 characters if possible; use a thread only for a real walkthrough.
+- Keep it short enough for where it will be posted.
 
 ## Rules
 
