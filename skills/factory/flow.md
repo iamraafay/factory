@@ -11,7 +11,7 @@ Three separate agents take a change from idea to verified build. One agent never
 Two more take part without a role file:
 
 - **The owner** approves the prototype at the start and the result at the end.
-- **The coordinator** starts each agent with its role file, passes work between them, and brings decisions to the owner. It also [retires broken builds](#when-a-broken-build-is-fixed). It never approves on the owner's behalf, and never clears a blocker.
+- **The coordinator** starts each agent with its role file, passes work between them, and brings decisions to the owner. It also keeps [the tracker](#the-tracker) and [retires broken builds](#when-a-broken-build-is-fixed). It never approves on the owner's behalf, and never clears a blocker.
 
 Anything marked **Proposed** is not settled. Agents can work that way for now, but the owner hasn't agreed to it as a rule.
 
@@ -49,6 +49,40 @@ flowchart TD
 | 6 | Builder | A branch and a build | QA and Product |
 | 7 | QA and Product | Two separate verdicts | Owner if both say yes. Builder if either says no, up to the round limit |
 | 8 | Owner | Approval of the result | Merge |
+
+## The tracker
+
+One file lists every idea, request, story and decision, so the owner can see what is waiting for them and a new agent can see where things stand. It starts from [templates/tracker.md](templates/tracker.md), and the [project settings](SKILL.md#project-settings) say where it lives.
+
+The coordinator:
+
+1. **Reads it before starting any work.**
+2. **Records each new request or decision when the owner makes it,** even if nothing is built yet. An idea gets its line before anyone writes a spec. Ideas that were turned down go under Decisions, with the reason.
+3. **Updates the status at every step,** in the tracker and the spec together. The status line isn't part of a spec's locked wording.
+4. **Keeps "Waiting for the owner" current.** Everything on the list of [approvals](#where-the-owners-approval-is-needed) goes there while it's open, and so does any question only the owner can answer.
+
+During a story, only the coordinator edits the tracker, so agents working at the same time don't overwrite each other. Other agents report what should change. Keep it up to date on the main branch, following the project's rules for changing that branch, and leave it out of story branches.
+
+The Builder may be able to open the tracker. Never put in hidden tests or hints about them, what was said in the story debate, or how a problem was found.
+
+### Statuses
+
+The tracker and the specs use the same ones:
+
+| Status | Meaning |
+|---|---|
+| `idea` | Written down, with no spec yet |
+| `drafting` | Product is writing the story, or it's in the story debate |
+| `needs approval` | The owner has a prototype, or a change to one, to approve |
+| `locked` | No open blockers. QA prepares its tests, and the owner decides when to build |
+| `building` | The Builder is working on it, including fixes after a failed round |
+| `testing` | QA and Product are judging a build, or the owner is deciding on the result |
+| `merged` | On the main branch, but users can't get it yet |
+| `released` | Users can get it |
+| `parked` | Not now. Say why |
+| `dropped` | Not doing it. Say why |
+
+A story can move back. An approved prototype returns to `drafting` for the debate, and a failed build returns to `building`.
 
 ## The story debate
 
@@ -106,6 +140,7 @@ A previous build that works and only lacks the new change isn't broken. QA still
 | Approved prototype | Yes | Yes | Yes |
 | Story debate | Yes | Yes | No (proposed) |
 | Locked requirements, story and design | Yes | Yes | Yes |
+| Tracker | Yes | Yes | Not needed, but safe to read |
 | Notes on what existing tests cover | Yes | Yes | No |
 | Hidden tests | No (proposed) | Yes | No |
 | QA results, by criterion | Yes | Yes | Yes |

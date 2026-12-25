@@ -39,7 +39,7 @@ One file per day: `shiplog/YYYY-MM-DD.md`. Append to it if the day already has o
 4. Add what you learned. If nothing, say so.
 5. Add the single next step.
 6. If the project posts in public, draft the post (below). The owner posts it.
-7. Update the status in the idea file, and any project list the README keeps.
+7. Have the coordinator update the status in the [tracker](../flow.md#the-tracker) and the idea file, and in any project list the README keeps.
 
 ## Post shape
 

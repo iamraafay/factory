@@ -17,7 +17,7 @@ The runners are in the [factory repository](https://github.com/iamraafay/factory
 3. Add a workflow that checks out the project with `fetch-depth: 0`, installs Node and the project's own dependencies, then runs:
 
 ```yaml
-- uses: iamraafay/factory/runner@v0.3.1
+- uses: iamraafay/factory/runner@v0.4.0
   with:
     target: .
     scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
@@ -29,7 +29,7 @@ Browser tests also need this step before it:
 - run: npx --yes playwright@1.66.1 install --with-deps chromium
 ```
 
-For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.3.1` on a macOS machine, with the secret `HOLDOUT_IOS_SCENARIOS_B64`.
+For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.4.0` on a macOS machine, with the secret `HOLDOUT_IOS_SCENARIOS_B64`.
 
 Always name a version, never `main`, so the checks change only when the project chooses to update.
 
@@ -38,7 +38,7 @@ Always name a version, never `main`, so the checks change only when the project 
 Check out the factory at the same version, outside the project, and run the command:
 
 ```bash
-git clone --depth 1 --branch v0.3.1 https://github.com/iamraafay/factory.git ~/factory
+git clone --depth 1 --branch v0.4.0 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner
 npm run build --prefix ~/factory/runner
 node ~/factory/runner/dist/cli.js run --target . --scenarios ~/holdout-scenarios
@@ -48,6 +48,6 @@ It exits with `0` only if every scenario passed. Pull request comments work only
 
 ## Full guides
 
-- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.3.1/runner/README.md)
-- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.3.1/docs/holdout-secrets.md)
-- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.3.1/docs/holdout-ios.md)
+- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.4.0/runner/README.md)
+- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.4.0/docs/holdout-secrets.md)
+- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.4.0/docs/holdout-ios.md)
