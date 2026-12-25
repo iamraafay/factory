@@ -24,24 +24,24 @@ interface H {
 
 function setup(opts: { featureMap?: boolean; tags?: boolean; sealed?: boolean; handler?: string; scenarioArgs?: string } = {}): H {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "sel-run-"));
-  const repo = path.join(root, "Carry");
+  const repo = path.join(root, "MyApp");
   const scenarios = path.join(root, "private-holdouts");
-  fs.mkdirSync(path.join(repo, "Carry.xcodeproj"), { recursive: true });
-  fs.mkdirSync(path.join(repo, "CarryApp", "Sounds"), { recursive: true });
-  for (const f of ["CarryEngine.swift", "CarryModel.swift", "CarryApp.swift", "ContentView.swift", "CarrySound.swift"]) {
-    fs.writeFileSync(path.join(repo, "CarryApp", f), "// " + f + "\n");
+  fs.mkdirSync(path.join(repo, "MyApp.xcodeproj"), { recursive: true });
+  fs.mkdirSync(path.join(repo, "MyApp", "Sounds"), { recursive: true });
+  for (const f of ["MyAppEngine.swift", "MyAppModel.swift", "MyApp.swift", "ContentView.swift", "MyAppSound.swift"]) {
+    fs.writeFileSync(path.join(repo, "MyApp", f), "// " + f + "\n");
   }
-  let cfg = "scheme: Carry\nproject: Carry.xcodeproj\nbundleId: com.carry.game\nsimulatorDevice: iPhone 18 Pro\n";
+  let cfg = "scheme: MyApp\nproject: MyApp.xcodeproj\nbundleId: com.example.MyApp\nsimulatorDevice: iPhone 18 Pro\n";
   if (opts.featureMap !== false) {
     cfg += [
       "featureMap:",
       "  shared:",
-      "    paths: [\"CarryApp/CarryEngine.swift\", \"CarryApp/CarryModel.swift\", \"CarryApp/CarryApp.swift\"]",
+      "    paths: [\"MyApp/MyAppEngine.swift\", \"MyApp/MyAppModel.swift\", \"MyApp/MyApp.swift\"]",
       "  board:",
-      "    paths: [\"CarryApp/ContentView.swift\"]",
+      "    paths: [\"MyApp/ContentView.swift\"]",
       "    scenarios: [\"board\"]",
       "  audio-haptics:",
-      "    paths: [\"CarryApp/CarrySound.swift\", \"CarryApp/Sounds/**\"]",
+      "    paths: [\"MyApp/MyAppSound.swift\", \"MyApp/Sounds/**\"]",
       "    scenarios: [\"audio-haptics\"]",
       "",
     ].join("\n");
@@ -50,7 +50,7 @@ function setup(opts: { featureMap?: boolean; tags?: boolean; sealed?: boolean; h
     cfg += 'sealedLaunchStates:\n  game-over:\n    argument: "--holdout-state=game-over"\n';
   }
   fs.writeFileSync(path.join(repo, "holdout.config.yml"), cfg);
-  if (opts.handler !== undefined) fs.writeFileSync(path.join(repo, "CarryApp", "SealedLaunch.swift"), opts.handler);
+  if (opts.handler !== undefined) fs.writeFileSync(path.join(repo, "MyApp", "SealedLaunch.swift"), opts.handler);
 
   fs.mkdirSync(path.join(scenarios, "Sources"), { recursive: true });
   fs.mkdirSync(path.join(scenarios, "HoldoutUITests.xcodeproj"), { recursive: true });
@@ -92,9 +92,9 @@ function setup(opts: { featureMap?: boolean; tags?: boolean; sealed?: boolean; h
       if (args[0] === "build") {
         builds.push(args);
         const release = args.includes("Release");
-        const dir = path.join(dd, "Build", "Products", release ? "Release-iphonesimulator" : "Debug-iphonesimulator", "Carry.app");
+        const dir = path.join(dd, "Build", "Products", release ? "Release-iphonesimulator" : "Debug-iphonesimulator", "MyApp.app");
         fs.mkdirSync(dir, { recursive: true });
-        if (release) fs.writeFileSync(path.join(dir, "Carry"), Buffer.from("release binary"));
+        if (release) fs.writeFileSync(path.join(dir, "MyApp"), Buffer.from("release binary"));
       }
       if (args[0] === "test") testArgs.push(args);
       return { code: 0, stdout: "", stderr: "" };
@@ -110,7 +110,7 @@ const onlyTesting = (args: string[]) => args.filter((a) => a.startsWith("-only-t
 test("default run (no flags) runs the full suite and keeps v0.2.0 output", async () => {
   const h = setup();
   try {
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "CarrySound.swift"), "// edit\n");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
     const r = await runIosHoldout(h.options);
     assert.deepEqual(onlyTesting(h.testArgs[0]), []);
     assert.equal(r.report.selection?.requested, "default");
@@ -125,7 +125,7 @@ test("default run (no flags) runs the full suite and keeps v0.2.0 output", async
 test("--changed-only with a sound-only change runs only the audio-haptics bucket", async () => {
   const h = setup();
   try {
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "CarrySound.swift"), "// edit\n");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
     const r = await runIosHoldout({ ...h.options, changedOnly: true, selectionBaseRef: "main" });
     assert.deepEqual(onlyTesting(h.testArgs[0]), ["-only-testing:HoldoutUITests/HoldoutUITests/testSoundToggle"]);
     assert.equal(r.report.selection?.mode, "selective");
@@ -144,7 +144,7 @@ test("--changed-only sees committed changes on the branch", async () => {
   const h = setup();
   try {
     h.git("checkout", "-q", "-b", "feature");
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "Sounds", "click.txt"), "x");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "Sounds", "click.txt"), "x");
     h.git("add", ".");
     h.git("commit", "-q", "-m", "sound asset");
     const r = await runIosHoldout({ ...h.options, changedOnly: true });
@@ -177,7 +177,7 @@ test("fallback: unmapped change", async () => {
 test("fallback: shared change", async () => {
   const h = setup();
   try {
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "CarryEngine.swift"), "// edit\n");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppEngine.swift"), "// edit\n");
     await expectFallback(h, /shared or protected change/);
   } finally {
     h.cleanup();
@@ -189,7 +189,7 @@ test("fallback: protected config and project changes", async () => {
     const h = setup();
     try {
       if (edit === "config") fs.appendFileSync(path.join(h.repo, "holdout.config.yml"), "iosVersion: latest\n");
-      else fs.writeFileSync(path.join(h.repo, "Carry.xcodeproj", "project.pbxproj"), "// x\n");
+      else fs.writeFileSync(path.join(h.repo, "MyApp.xcodeproj", "project.pbxproj"), "// x\n");
       await expectFallback(h, /shared or protected change/);
     } finally {
       h.cleanup();
@@ -200,7 +200,7 @@ test("fallback: protected config and project changes", async () => {
 test("fallback: no featureMap", async () => {
   const h = setup({ featureMap: false });
   try {
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "CarrySound.swift"), "// edit\n");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
     await expectFallback(h, /no feature map/);
   } finally {
     h.cleanup();
@@ -210,7 +210,7 @@ test("fallback: no featureMap", async () => {
 test("fallback: manifest has no tags", async () => {
   const h = setup({ tags: false });
   try {
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "CarrySound.swift"), "// edit\n");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
     await expectFallback(h, /manifest has no tags/);
   } finally {
     h.cleanup();
@@ -223,7 +223,7 @@ test("fallback: selected bucket matches zero scenarios", async () => {
     const cfg = path.join(h.repo, "holdout.config.yml");
     fs.writeFileSync(cfg, fs.readFileSync(cfg, "utf8").replace('scenarios: ["audio-haptics"]', 'scenarios: ["nonexistent-bucket"]'));
     h.git("commit", "-qam", "map");
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "CarrySound.swift"), "// edit\n");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
     await expectFallback(h, /no matching scenarios/);
   } finally {
     h.cleanup();
@@ -233,7 +233,7 @@ test("fallback: selected bucket matches zero scenarios", async () => {
 test("fallback: unresolvable --base-ref", async () => {
   const h = setup();
   try {
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "CarrySound.swift"), "// edit\n");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
     await expectFallback(h, /base ref unavailable/, { selectionBaseRef: "no-such-ref" });
   } finally {
     h.cleanup();
@@ -244,7 +244,7 @@ test("fallback: diff unavailable outside git", async () => {
   const h = setup();
   try {
     fs.rmSync(path.join(h.repo, ".git"), { recursive: true, force: true });
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "CarrySound.swift"), "// edit\n");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
     await expectFallback(h, /diff unavailable/);
   } finally {
     h.cleanup();
@@ -254,7 +254,7 @@ test("fallback: diff unavailable outside git", async () => {
 test("--full wins over --changed-only and runs everything", async () => {
   const h = setup();
   try {
-    fs.writeFileSync(path.join(h.repo, "CarryApp", "CarrySound.swift"), "// edit\n");
+    fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
     const r = await runIosHoldout({ ...h.options, changedOnly: true, full: true });
     assert.deepEqual(onlyTesting(h.testArgs[0]), []);
     assert.equal(r.report.selection?.mode, "fallback");
@@ -287,7 +287,7 @@ test("leakage: selective, fallback, and full reports never expose hidden source,
   for (const pick of runs) {
     const h = setup();
     try {
-      fs.writeFileSync(path.join(h.repo, "CarryApp", "CarrySound.swift"), "// edit\n");
+      fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
       const extra = pick(h);
       const out = path.join(h.root, "report.md");
       const r = await runIosHoldout({ ...h.options, ...extra, reportOutPath: out });
@@ -356,7 +356,7 @@ test("sealed launch: optional Release build check scans the Release binary", asy
         const res = await orig(cmd, args, o);
         if (args.includes("Release")) {
           const dd = args[args.indexOf("-derivedDataPath") + 1];
-          fs.writeFileSync(path.join(dd, "Build", "Products", "Release-iphonesimulator", "Carry.app", "Carry"), Buffer.from("--holdout-state=game-over"));
+          fs.writeFileSync(path.join(dd, "Build", "Products", "Release-iphonesimulator", "MyApp.app", "MyApp"), Buffer.from("--holdout-state=game-over"));
         }
         return res;
       },

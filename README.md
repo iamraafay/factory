@@ -91,8 +91,6 @@ pass/fail results. Full steps: [docs/holdout-secrets.md](docs/holdout-secrets.md
 | 003 | [selective-holdouts-and-sealed-launch](ideas/003-selective-holdouts-and-sealed-launch.md) | Proposed | Faster iOS iteration: `featureMap` runs only the hidden Simulator scenarios a change touches, and DEBUG-only `sealedLaunchStates` jump black-box UI tests straight to states like game-over |
 | — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Shipped | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
 
-**Consumers:** Carry, a puzzle game, is a real-world consumer of the factory. Its code stays in a private repo; its ship log entries and verification results land here.
-
 Have an idea? Open an issue with the **New Idea** form.
 
 ## Inspirations

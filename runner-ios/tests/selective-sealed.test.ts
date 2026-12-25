@@ -27,21 +27,21 @@ function tmp(prefix: string): string {
 function writeConfig(dir: string, extra: string): void {
   fs.writeFileSync(
     path.join(dir, "holdout.config.yml"),
-    "scheme: Carry\nproject: Carry.xcodeproj\nbundleId: com.carry.game\n" + extra,
+    "scheme: MyApp\nproject: MyApp.xcodeproj\nbundleId: com.example.MyApp\n" + extra,
   );
 }
 
-const CARRY_MAP = `featureMap:
+const APP_MAP = `featureMap:
   shared:
     paths:
-      - "CarryApp/CarryEngine.swift"
-      - "CarryApp/CarryModel.swift"
-      - "CarryApp/CarryApp.swift"
+      - "MyApp/MyAppEngine.swift"
+      - "MyApp/MyAppModel.swift"
+      - "MyApp/MyApp.swift"
   board:
-    paths: ["CarryApp/ContentView.swift"]
+    paths: ["MyApp/ContentView.swift"]
     scenarios: ["board"]
   audio-haptics:
-    paths: ["CarryApp/CarrySound.swift", "CarryApp/CarryHaptics.swift", "CarryApp/Sounds/**"]
+    paths: ["MyApp/MyAppSound.swift", "MyApp/MyAppHaptics.swift", "MyApp/Sounds/**"]
     scenarios: ["audio-haptics"]
 sealedLaunchStates:
   game-over:
@@ -54,15 +54,15 @@ sealedLaunchStates:
 test("config parses optional featureMap and sealedLaunchStates", () => {
   const dir = tmp("cfg-fm-");
   try {
-    writeConfig(dir, CARRY_MAP);
+    writeConfig(dir, APP_MAP);
     const cfg = loadIosHoldoutConfig(dir);
     assert.deepEqual(cfg.featureMap?.shared, [
-      "CarryApp/CarryEngine.swift",
-      "CarryApp/CarryModel.swift",
-      "CarryApp/CarryApp.swift",
+      "MyApp/MyAppEngine.swift",
+      "MyApp/MyAppModel.swift",
+      "MyApp/MyApp.swift",
     ]);
     assert.deepEqual(cfg.featureMap?.features["audio-haptics"], {
-      paths: ["CarryApp/CarrySound.swift", "CarryApp/CarryHaptics.swift", "CarryApp/Sounds/**"],
+      paths: ["MyApp/MyAppSound.swift", "MyApp/MyAppHaptics.swift", "MyApp/Sounds/**"],
       scenarios: ["audio-haptics"],
     });
     assert.equal(cfg.sealedLaunchStates?.["game-over"].argument, "--holdout-state=game-over");
@@ -164,60 +164,60 @@ test("CLI flags: --changed-only, --base-ref default main, --full", () => {
 });
 
 test("glob matching supports **, *, ?, directories, and target prefixes", () => {
-  assert.equal(matchesGlob("CarryApp/CarrySound.swift", "CarryApp/CarrySound.swift"), true);
-  assert.equal(matchesGlob("CarryApp/Sounds/click.caf", "CarryApp/Sounds/**"), true);
-  assert.equal(matchesGlob("CarryApp/Sounds/a/b.caf", "CarryApp/Sounds/**"), true);
-  assert.equal(matchesGlob("CarryApp/CarrySound.swift", "CarryApp/*.swift"), true);
-  assert.equal(matchesGlob("CarryApp/Sub/CarrySound.swift", "CarryApp/*.swift"), false);
-  assert.equal(matchesGlob("CarryApp/Sub/CarrySound.swift", "CarryApp/**/*.swift"), true);
-  assert.equal(matchesGlob("CarryApp/CarrySound.swift", "**/*.swift"), true);
+  assert.equal(matchesGlob("MyApp/MyAppSound.swift", "MyApp/MyAppSound.swift"), true);
+  assert.equal(matchesGlob("MyApp/Sounds/click.caf", "MyApp/Sounds/**"), true);
+  assert.equal(matchesGlob("MyApp/Sounds/a/b.caf", "MyApp/Sounds/**"), true);
+  assert.equal(matchesGlob("MyApp/MyAppSound.swift", "MyApp/*.swift"), true);
+  assert.equal(matchesGlob("MyApp/Sub/MyAppSound.swift", "MyApp/*.swift"), false);
+  assert.equal(matchesGlob("MyApp/Sub/MyAppSound.swift", "MyApp/**/*.swift"), true);
+  assert.equal(matchesGlob("MyApp/MyAppSound.swift", "**/*.swift"), true);
   assert.equal(matchesGlob("Info.plist", "*.plist"), true);
   assert.equal(matchesGlob("App/Info.plist", "*.plist"), true);
-  assert.equal(matchesGlob("Carry/CarryApp/CarrySound.swift", "CarryApp/CarrySound.swift", "Carry"), true);
-  assert.equal(matchesGlob("CarryApp/CarrySoundX.swift", "CarryApp/CarrySound.swift"), false);
-  assert.equal(matchesGlob("CarryApp/A1.swift", "CarryApp/A?.swift"), true);
+  assert.equal(matchesGlob("MyApp/MyApp/MyAppSound.swift", "MyApp/MyAppSound.swift", "MyApp"), true);
+  assert.equal(matchesGlob("MyApp/MyAppSoundX.swift", "MyApp/MyAppSound.swift"), false);
+  assert.equal(matchesGlob("MyApp/A1.swift", "MyApp/A?.swift"), true);
 });
 
 const MAP: FeatureMap = {
-  shared: ["CarryApp/CarryEngine.swift", "CarryApp/CarryModel.swift"],
+  shared: ["MyApp/MyAppEngine.swift", "MyApp/MyAppModel.swift"],
   features: {
-    board: { paths: ["CarryApp/ContentView.swift"], scenarios: ["board"] },
-    undo: { paths: ["CarryApp/ContentView.swift"], scenarios: ["undo"] },
-    "audio-haptics": { paths: ["CarryApp/CarrySound.swift", "CarryApp/Sounds/**"], scenarios: ["audio-haptics"] },
+    board: { paths: ["MyApp/ContentView.swift"], scenarios: ["board"] },
+    undo: { paths: ["MyApp/ContentView.swift"], scenarios: ["undo"] },
+    "audio-haptics": { paths: ["MyApp/MyAppSound.swift", "MyApp/Sounds/**"], scenarios: ["audio-haptics"] },
   },
 };
 
 test("selector: sound-only change selects audio-haptics", () => {
-  const sel = selectFeaturesForChanges(["CarryApp/CarrySound.swift"], MAP);
+  const sel = selectFeaturesForChanges(["MyApp/MyAppSound.swift"], MAP);
   assert.equal(sel.full, false);
   assert.deepEqual(sel.buckets, ["audio-haptics"]);
   assert.deepEqual(sel.labels, ["audio-haptics"]);
 });
 
 test("selector: one file in several features selects all of them", () => {
-  const sel = selectFeaturesForChanges(["CarryApp/ContentView.swift"], MAP);
+  const sel = selectFeaturesForChanges(["MyApp/ContentView.swift"], MAP);
   assert.deepEqual(sel.buckets, ["board", "undo"]);
 });
 
 test("selector falls back on unmapped change", () => {
-  const sel = selectFeaturesForChanges(["CarryApp/CarrySound.swift", "README.md"], MAP);
+  const sel = selectFeaturesForChanges(["MyApp/MyAppSound.swift", "README.md"], MAP);
   assert.equal(sel.full, true);
   assert.equal(sel.reason, FALLBACK_REASONS.unmapped);
 });
 
 test("selector falls back on shared change", () => {
-  assert.equal(selectFeaturesForChanges(["CarryApp/CarryEngine.swift"], MAP).reason, FALLBACK_REASONS.shared);
+  assert.equal(selectFeaturesForChanges(["MyApp/MyAppEngine.swift"], MAP).reason, FALLBACK_REASONS.shared);
 });
 
 test("selector falls back on protected config/project/runner paths", () => {
   for (const file of [
     "holdout.config.yml",
-    "Carry.xcodeproj/project.pbxproj",
-    "Carry.xcworkspace/contents.xcworkspacedata",
+    "MyApp.xcodeproj/project.pbxproj",
+    "MyApp.xcworkspace/contents.xcworkspacedata",
     "project.yml",
     "Package.swift",
     "Package.resolved",
-    "CarryApp/Carry.entitlements",
+    "MyApp/MyApp.entitlements",
     "Config/Release.xcconfig",
     "runner-ios/src/run.ts",
   ]) {
@@ -257,11 +257,11 @@ test("only-testing identifiers come from the hidden sources' class names", () =>
     fs.mkdirSync(path.join(dir, "Sources"));
     fs.writeFileSync(
       path.join(dir, "Sources", "H.swift"),
-      "import XCTest\nfinal class CarryHoldoutUITests: XCTestCase {\n  func testSoundToggle() {}\n}\n",
+      "import XCTest\nfinal class MyAppHoldoutUITests: XCTestCase {\n  func testSoundToggle() {}\n}\n",
     );
     const manifest = { scheme: "H", testTarget: "HoldoutUITests", scenarios: { testSoundToggle: { name: "s", observable_failure: "x" } } };
     assert.deepEqual(buildOnlyTestingArgs(["testSoundToggle"], manifest, dir), [
-      "-only-testing:HoldoutUITests/CarryHoldoutUITests/testSoundToggle",
+      "-only-testing:HoldoutUITests/MyAppHoldoutUITests/testSoundToggle",
     ]);
     assert.equal(buildOnlyTestingArgs(["testMissing"], manifest, dir), null);
   } finally {
@@ -333,8 +333,8 @@ test("sealed launch validator accepts declared arguments and rejects undeclared 
 function guardResult(source: string) {
   const dir = tmp("guard-");
   try {
-    fs.mkdirSync(path.join(dir, "CarryApp"));
-    fs.writeFileSync(path.join(dir, "CarryApp", "Sealed.swift"), source);
+    fs.mkdirSync(path.join(dir, "MyApp"));
+    fs.writeFileSync(path.join(dir, "MyApp", "Sealed.swift"), source);
     return checkSealedLaunchGuards(dir, STATES);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
