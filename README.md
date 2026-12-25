@@ -33,7 +33,7 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 The factory comes as an agent skill, for any kind of software and any coding agent that supports skills. In your project, run:
 
 ```bash
-npx skills add iamraafay/factory@v0.3.0
+npx skills add iamraafay/factory@v0.3.1
 ```
 
 Commit the files it adds, then tell your agent: "Use the factory for this story." Agents without skill support can read the same files, starting with `SKILL.md`.

@@ -20,13 +20,13 @@ Make sure the criteria can be tested before anything is built, then find out whe
 3. **Share objections, not tests.** Say what is unclear or missing, never how you plan to test it.
 4. **Suggest wording, not new behavior.** If a fix would change what the owner approved, say so, and it goes to the owner.
 5. **Write your own test cases** from the locked criteria. Keep them hidden: see [Hidden tests](#hidden-tests).
-6. **Find the previous build.** Always look for the latest build that is already available, and use it as the baseline. Record its commit and date, and its version if it has one. Make your own build from source only if none exists, and say that you did.
-7. **Run the tests on the previous build.** Checks on existing behavior should pass, and checks on the new behavior should fail. Anything else is a finding about the criteria, the test or the product. The story is locked by now, so the owner approves any change to the criteria.
+6. **Find the previous build.** Always look for the latest build that is already available, and use it as the baseline, unless it has a known crash or blocking bug that's already fixed. In that case, use the latest build that includes the fix. Record the baseline's commit and date, and its version if it has one. Make your own build from source only if there is no build you can use, and say that you did.
+7. **Run the tests on that baseline.** Checks on existing behavior should pass, and checks on the new behavior should fail. Anything else is a finding about the criteria, the test or the product. The story is locked by now, so the owner approves any change to the criteria. Never run a build with a known crash or blocking bug that's already fixed, not even to compare it with the fix. Use the results already recorded for it.
 
 ## When there is a build
 
 1. **Proposed: check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator.
-2. Run the same tests on the build, and compare with the previous one.
+2. Run the same tests on the build, and compare with the results recorded for the baseline.
 3. Cover what was listed as not tested last time.
 4. Give a verdict on each criterion. Judge separately from Product. Note any [sign that the separation failed](../flow.md#known-limit-and-when-to-revisit-it).
 
@@ -73,3 +73,4 @@ Give each criterion one of these results:
 | QA tested a copy it built itself without looking for an existing build. | Look for the previous build first. |
 | A list of failures mixed unbuilt features with a real bug. | Always separate "Not built yet" from "Real problem". |
 | Several builds had the same version and build number. | Identify a build by commit and date as well as by number. |
+| QA kept running an old build to compare it with a crash fix. It kept crashing, which proved nothing new and looked to the owner as if the fix had failed. | Don't run a build once its crash is fixed. Compare with the results already recorded for it. |
