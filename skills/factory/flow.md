@@ -11,7 +11,7 @@ Three separate agents take a change from idea to verified build. One agent never
 Two more take part without a role file:
 
 - **The owner** approves the prototype at the start and the result at the end.
-- **The coordinator** starts each agent with its role file, passes work between them, and brings decisions to the owner. It never approves on the owner's behalf, and never clears a blocker.
+- **The coordinator** starts each agent with its role file, passes work between them, and brings decisions to the owner. It also [retires broken builds](#when-a-broken-build-is-fixed). It never approves on the owner's behalf, and never clears a blocker.
 
 Anything marked **Proposed** is not settled. Agents can work that way for now, but the owner hasn't agreed to it as a rule.
 
@@ -71,6 +71,16 @@ These details fill gaps in the idea, and the owner hasn't been asked about them 
 - **Proposed:** if a blocker is still open in the third round, the story goes to the owner with both sides.
 - **Proposed:** if it isn't clear whether a change is only wording, treat it as a change to what was approved.
 - **Proposed:** the coordinator tells the owner when a story locks, and what changed in the debate.
+
+## When a broken build is fixed
+
+As soon as a fix for a crash or blocking bug is ready, the coordinator:
+
+1. **Tells every agent to stop using the broken build,** and which build or commit has the fix. It doesn't tell the Builder how the problem was found.
+2. **Removes the broken build** from simulators, from test devices the agents manage, and from temp folders. It keeps the recorded results, because QA compares with those. It leaves the owner's own devices alone.
+3. **Gets the fix into every active story branch,** and tells QA and Product it's there, so they don't take it for an unexplained change. Merging to the main branch still needs the owner's approval.
+
+A previous build that works and only lacks the new change isn't broken. QA still runs its tests on it before the build starts.
 
 ## Where the owner's approval is needed
 

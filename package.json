@@ -1,7 +1,7 @@
 {
   "name": "factory",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "AI software engineering factory — Holdout Verify Runners (HTTP, CLI, Swift & iOS)",
   "scripts": {
     "build": "npm run build --prefix runner && npm run build --prefix runner-ios",
