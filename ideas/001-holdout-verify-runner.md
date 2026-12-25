@@ -11,7 +11,7 @@ When a coding agent writes both the implementation and the tests in the same rep
 
 ## Target User
 
-Builders running coding agents against their own repos who want a merge gate the agent cannot read or edit. First user: the author, gating the factory's own projects (including Carry).
+Builders running coding agents against their own repos who want a merge gate the agent cannot read or edit. First user: the author, gating the factory's own projects.
 
 ## Solution
 

@@ -111,9 +111,9 @@ Add an optional `featureMap` to `holdout.config.yml`. Each feature lists the rep
 ```yaml
 featureMap:
   shared:
-    paths: ["CarryApp/CarryEngine.swift", "CarryApp/CarryModel.swift", "CarryApp/CarryApp.swift"]
+    paths: ["MyApp/MyAppEngine.swift", "MyApp/MyAppModel.swift", "MyApp/MyApp.swift"]
   audio-haptics:
-    paths: ["CarryApp/CarrySound.swift", "CarryApp/CarryHaptics.swift", "CarryApp/Sounds/**"]
+    paths: ["MyApp/MyAppSound.swift", "MyApp/MyAppHaptics.swift", "MyApp/Sounds/**"]
     scenarios: ["audio-haptics"]   # "tags" and "prefixes" are accepted as aliases
 ```
 

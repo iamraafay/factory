@@ -15,7 +15,7 @@ Two more take part without a role file:
 
 Anything marked **Proposed** is not settled. Agents can work that way for now, but the owner hasn't agreed to it as a rule.
 
-The [story debate](#the-story-debate) is **Proposed**, and on trial. The next Carry story uses it first, and then the owner decides whether it stays. Until then, the owner still approves every other story before it locks.
+The [story debate](#the-story-debate) is **Proposed**, and on trial until the owner decides whether it stays. Until then, the owner still approves any story that doesn't go through the debate before it locks.
 
 ## The flow
 

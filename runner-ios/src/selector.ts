@@ -99,7 +99,7 @@ export function matchesGlob(file: string, glob: string, targetPrefix = ""): bool
   for (const candidate of candidates) {
     if (re.test(candidate)) return true;
     if (bare && re.test(path.posix.basename(candidate))) return true;
-    // Directory entries such as "CarryApp" or "CarryApp/" cover everything below.
+    // Directory entries such as "MyApp" or "MyApp/" cover everything below.
     if (!/[*?{]/.test(glob) && candidate.startsWith(glob.replace(/\/$/, "") + "/")) return true;
   }
   return false;

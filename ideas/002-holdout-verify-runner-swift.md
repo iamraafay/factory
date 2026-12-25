@@ -11,7 +11,7 @@ When a coding agent works on a Swift or iOS repo, it writes both the app code an
 
 ## Target User
 
-iOS, macOS, and Swift builders using coding agents on native repos who want a black-box merge gate the agent cannot inspect or modify. First consumer: Carry's native iOS app.
+iOS, macOS, and Swift builders using coding agents on native repos who want a black-box merge gate the agent cannot inspect or modify. First consumer: a real native iOS app.
 
 ## Solution
 
@@ -75,7 +75,7 @@ v0.1 is verified when all of these hold:
 - [ ] **Target isolation:** The hidden XCUITest bundle compiles and executes outside `$GITHUB_WORKSPACE` with no `@testable import` and no access to app source files, targeting only the installed `.app` via `bundleIdentifier`.
 - [ ] **Tamper protection:** A PR modifying `holdout.config.yml`, the Xcode build scheme to inject a stub, or `.github/workflows/holdout-verify-ios.yml` is flagged and requires `@iamraafay` approval via `CODEOWNERS`.
 - [ ] **Clean teardown:** Simulator state is erased and the `0700` holdout temp directory is deleted on both pass and fail.
-- [ ] **Live consumer proof:** Runs green on a real PR in the native Carry iOS repo (catching a seeded shortcut first, then passing on the real fix).
+- [ ] **Live consumer proof:** Runs green on a real PR in a real native iOS repo (catching a seeded shortcut first, then passing on the real fix).
 
 ## Demo Script Outline (X post, 25–30s)
 

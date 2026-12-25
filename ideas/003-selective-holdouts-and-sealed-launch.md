@@ -13,7 +13,7 @@ Black-box UI tests also start from a cold, empty app. To check a late-game state
 
 ## Target User
 
-iOS and Swift builders running coding agents against native repos who already use `runner-ios` as a black-box gate and want faster iteration without weakening the gate. First consumer: Carry's native iOS app, where the full holdout run currently takes about 1m 46s on a cloud Mac.
+iOS and Swift builders running coding agents against native repos who already use `runner-ios` as a black-box gate and want faster iteration without weakening the gate. First consumer: a real native iOS app, where the full holdout run currently takes about 1m 46s on a cloud Mac.
 
 ## Solution
 
@@ -43,7 +43,7 @@ Selective runs are an iteration aid only. A `--changed-only` pass never replaces
 1. **Optional `sealedLaunchStates` map in `holdout.config.yml`.** Declares named launch arguments that the app honors only in `#if DEBUG` builds, each with a plain description of the state it seeds. For example:
    - `--holdout-state=skip-intro` — first-launch intro already dismissed.
    - `--holdout-state=game-over` — board with no moves left, game-over overlay shown.
-   - `--holdout-state=near-best` — one carry away from a new best score.
+   - `--holdout-state=near-best` — one move away from a new best score.
    - `--holdout-state=undo-ready` — at least one move made, undo available.
 2. **Strictly external tests.** Hidden XCUITests stay outside the app repo and launch the installed app only through `XCUIApplication(bundleIdentifier:)`. They may pass only `launchArguments` declared in `sealedLaunchStates`; the runner rejects (fails closed) any scenario that uses an undeclared argument.
 3. **Release-safety gate.** Because launch-argument state hooks are exactly the kind of test-only shortcut Idea #002 warns about, `runner-ios` verifies that the app's sealed launch handler is compiled only under `#if DEBUG`:
@@ -85,13 +85,13 @@ Components:
 - **Release-Safety Checker.** Static `#if DEBUG` guard check plus the optional Release build / symbol check.
 - **Redacted Reporter.** Adds the run mode (full, selective, or fallback), the feature buckets that ran, and pass/fail counts, while keeping the existing redaction of hidden source and paths.
 
-## Example: Carry
+## Example: MyApp, a sample puzzle game
 
 ```yaml
 platform: ios
-scheme: Carry
-project: Carry.xcodeproj
-bundleId: com.carry.game
+scheme: MyApp
+project: MyApp.xcodeproj
+bundleId: com.example.MyApp
 simulatorDevice: iPhone 18 Pro
 iosVersion: latest
 
@@ -107,26 +107,26 @@ accessibilityContract:
 featureMap:
   shared:
     paths:
-      - "CarryApp/CarryEngine.swift"
-      - "CarryApp/CarryModel.swift"
-      - "CarryApp/CarryApp.swift"
+      - "MyApp/MyAppEngine.swift"
+      - "MyApp/MyAppModel.swift"
+      - "MyApp/MyApp.swift"
   board:
-    paths: ["CarryApp/ContentView.swift"]
+    paths: ["MyApp/ContentView.swift"]
     scenarios: ["board"]
   intro:
-    paths: ["CarryApp/ContentView.swift"]
+    paths: ["MyApp/ContentView.swift"]
     scenarios: ["intro"]
   undo:
-    paths: ["CarryApp/ContentView.swift", "CarryApp/CarryModel.swift"]
+    paths: ["MyApp/ContentView.swift", "MyApp/MyAppModel.swift"]
     scenarios: ["undo"]
   game-over:
-    paths: ["CarryApp/ContentView.swift"]
+    paths: ["MyApp/ContentView.swift"]
     scenarios: ["game-over"]
   audio-haptics:
-    paths: ["CarryApp/CarrySound.swift", "CarryApp/CarryHaptics.swift", "CarryApp/Sounds/**"]
+    paths: ["MyApp/MyAppSound.swift", "MyApp/MyAppHaptics.swift", "MyApp/Sounds/**"]
     scenarios: ["audio-haptics"]
   game-center:
-    paths: ["CarryApp/CarryGameCenter.swift"]
+    paths: ["MyApp/MyAppGameCenter.swift"]
     scenarios: ["game-center"]
 
 sealedLaunchStates:
@@ -138,7 +138,7 @@ sealedLaunchStates:
     description: Board with no moves left and the game-over report overlay shown
   near-best:
     argument: "--holdout-state=near-best"
-    description: One carry away from beating the lifetime best score
+    description: One move away from beating the lifetime best score
   undo-ready:
     argument: "--holdout-state=undo-ready"
     description: At least one move made so undo is available
@@ -148,10 +148,10 @@ Example runs on a cloud Mac:
 
 ```bash
 # Feature iteration: only the buckets touched since main (falls back to full if unsure)
-npm run local --prefix ~/factory/runner-ios -- --target ../Carry --scenarios-dir ~/holdouts/carry --changed-only --base-ref main
+npm run local --prefix ~/factory/runner-ios -- --target ../MyApp --scenarios-dir ~/holdouts/myapp --changed-only --base-ref main
 
 # Merge / release gate: every hidden scenario, plus the release-safety check
-npm run local --prefix ~/factory/runner-ios -- --target ../Carry --scenarios-dir ~/holdouts/carry --full
+npm run local --prefix ~/factory/runner-ios -- --target ../MyApp --scenarios-dir ~/holdouts/myapp --full
 ```
 
 ## Inspiration
@@ -165,7 +165,7 @@ The Feature Map and DEBUG-only Sealed Launch patterns are borrowed from NatashaT
 - Safe fallback to the full suite, and redacted reporting of buckets and counts.
 - Sealed launch argument allow-list for hidden scenarios.
 - Release-safety gate: static `#if DEBUG` check, plus optional Release build / symbol check.
-- Carry as the first consumer: add the two config blocks, a `#if DEBUG` sealed launch handler, and tags in its hidden manifest.
+- A real app as the first consumer: add the two config blocks, a `#if DEBUG` sealed launch handler, and tags in its hidden manifest.
 
 ## Non-goals (Out of scope)
 
@@ -180,16 +180,16 @@ The Feature Map and DEBUG-only Sealed Launch patterns are borrowed from NatashaT
 This idea is verified when all of these hold:
 
 - [ ] **Backward compatible:** A repo without `featureMap` / `sealedLaunchStates`, and any run without `--changed-only`, behaves exactly as `runner-ios` `v0.2.0`.
-- [ ] **Selective run:** Given Carry with a `featureMap` and a diff that touches only `CarryApp/CarrySound.swift`, when `--changed-only` runs, then only the `audio-haptics` scenarios execute and the report lists that bucket with its pass/fail counts.
+- [ ] **Selective run:** Given MyApp with a `featureMap` and a diff that touches only `MyApp/MyAppSound.swift`, when `--changed-only` runs, then only the `audio-haptics` scenarios execute and the report lists that bucket with its pass/fail counts.
 - [ ] **Fallback on unmapped change:** Given a diff that touches a file matching no glob, when `--changed-only` runs, then the full suite runs and the report says it fell back to full.
-- [ ] **Fallback on shared or config change:** Given a diff that touches `CarryApp/CarryEngine.swift`, `holdout.config.yml`, or `Carry.xcodeproj/**`, when `--changed-only` runs, then the full suite runs.
+- [ ] **Fallback on shared or config change:** Given a diff that touches `MyApp/MyAppEngine.swift`, `holdout.config.yml`, or `MyApp.xcodeproj/**`, when `--changed-only` runs, then the full suite runs.
 - [ ] **`--full` wins:** Given `--full` (alone or with `--changed-only`), every hidden scenario runs.
 - [ ] **Zero leakage:** Selective, fallback, and full reports and stdout contain zero substrings of hidden scenario source, hidden file paths, or the hidden manifest.
-- [ ] **Sealed launch works in Debug:** A hidden external XCUITest that launches Carry by `bundleIdentifier` with `--holdout-state=game-over` sees the game-over report overlay without playing a full game.
+- [ ] **Sealed launch works in Debug:** A hidden external XCUITest that launches MyApp by `bundleIdentifier` with `--holdout-state=game-over` sees the game-over report overlay without playing a full game.
 - [ ] **Undeclared arguments rejected:** A hidden scenario passing a launch argument not declared in `sealedLaunchStates` fails the run.
 - [ ] **Release-safety gate:** Given a sealed launch handler that is not guarded by `#if DEBUG`, the holdout run FAILS; given a correctly guarded handler, it passes, and the optional Release build check finds no sealed-state strings or symbols in the Release binary.
 - [ ] **Cheat detection preserved:** A seeded shortcut that passes the repo's own tests still fails the full holdout suite.
-- [ ] **Live consumer proof:** Carry runs green on a cloud Mac in both `--changed-only` and `--full` modes, with timings recorded for each.
+- [ ] **Live consumer proof:** A real app runs green on a cloud Mac in both `--changed-only` and `--full` modes, with timings recorded for each.
 
 ## Implementation Plan
 
@@ -200,7 +200,7 @@ This idea is verified when all of these hold:
 5. **Sealed Launch Validator:** reject hidden scenarios that use undeclared launch arguments.
 6. **Release-Safety Checker:** static `#if DEBUG` guard scan, then the optional Release build / symbol check.
 7. **Reporter:** add run mode, buckets, and counts while keeping existing redaction; add a leakage test for selective reports.
-8. **Carry:** add the config blocks and a `#if DEBUG` sealed launch handler on a clean branch, tag its hidden scenarios, and run `--changed-only` and `--full` on a cloud Mac.
+8. **First consumer:** add the config blocks and a `#if DEBUG` sealed launch handler on a clean branch, tag its hidden scenarios, and run `--changed-only` and `--full` on a cloud Mac.
 9. **Docs:** document the new keys and flags in `docs/holdout-ios.md` and `runner-ios/README.md`.
 
 ## Demo Script Outline (X post, 20–30s)
