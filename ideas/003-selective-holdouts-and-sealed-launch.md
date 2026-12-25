@@ -1,6 +1,6 @@
 # 003 — Selective Holdouts & Sealed Launch States
 
-- **Status:** proposed
+- **Status:** released (v0.3.0)
 - **Platform / Stack:** Swift / Xcode / iOS Simulator on a cloud macOS VM (local macOS mode of `runner-ios`, [`v0.2.0`](https://github.com/iamraafay/factory/tree/v0.2.0)). Extends [Idea #002](002-holdout-verify-runner-swift.md).
 - **Owner:** @iamraafay
 - **Created:** 2026-12-22

@@ -164,7 +164,7 @@ secret env values.
 ## GitHub Action
 
 ```yaml
-- uses: iamraafay/factory/runner@v0.3.1
+- uses: iamraafay/factory/runner@v0.4.0
   with:
     target: .
     scenarios-repo: ${{ secrets.HOLDOUT_REPO }}
@@ -174,7 +174,7 @@ secret env values.
 Secret-based setup, with no separate private repo:
 
 ```yaml
-- uses: iamraafay/factory/runner@v0.3.1
+- uses: iamraafay/factory/runner@v0.4.0
   with:
     target: examples/tasks-api
     scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}

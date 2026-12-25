@@ -55,7 +55,7 @@ The same runner works on your Mac with no GitHub environment variables. Local mo
 One-time setup:
 
 ```bash
-git clone --branch v0.3.1 https://github.com/iamraafay/factory.git ~/factory
+git clone --branch v0.4.0 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner-ios
 ```
 

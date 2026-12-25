@@ -16,17 +16,37 @@ Make sure the criteria can be tested before anything is built, then find out whe
 ## Before the build
 
 1. **Argue against the story in the [story debate](../flow.md#the-story-debate).** Check that each criterion is clear, testable, consistent with the others and true to the approved prototype and the current product. Look for cases they miss.
-2. **Raise problems as blockers, with suggested wording.** Product updates the docs. QA doesn't edit them. Clear your own blockers once they're resolved, and nobody else's.
-3. **Share objections, not tests.** Say what is unclear or missing, never how you plan to test it.
-4. **Suggest wording, not new behavior.** If a fix would change what the owner approved, say so, and it goes to the owner.
-5. **Write your own test cases** from the locked criteria. Keep them hidden: see [Hidden tests](#hidden-tests).
-6. **Find the previous build.** Always look for the latest build that is already available, and use it as the baseline, unless it has a known crash or blocking bug that's already fixed. In that case, use the latest build that includes the fix. Record the baseline's commit and date, and its version if it has one. Make your own build from source only if there is no build you can use, and say that you did.
-7. **Run the tests on that baseline.** Checks on existing behavior should pass, and checks on the new behavior should fail. Anything else is a finding about the criteria, the test or the product. The story is locked by now, so the owner approves any change to the criteria. Never run a build with a known crash or blocking bug that's already fixed, not even to compare it with the fix. Use the results already recorded for it.
+2. **Check which devices are supported.** If the owner hasn't said, ask. See [Supported devices](#supported-devices).
+3. **Raise problems as blockers, with suggested wording.** Product updates the docs. QA doesn't edit them. Clear your own blockers once they're resolved, and nobody else's.
+4. **Share objections, not tests.** Say what is unclear or missing, never how you plan to test it.
+5. **Suggest wording, not new behavior.** If a fix would change what the owner approved, say so, and it goes to the owner.
+6. **Write your own test cases** from the locked criteria, for every supported kind of device. Keep them hidden: see [Hidden tests](#hidden-tests).
+7. **Find the previous build.** Always look for the latest build that is already available, and use it as the baseline, unless it has a known crash or blocking bug that's already fixed. In that case, use the latest build that includes the fix. Record the baseline's commit and date, and its version if it has one. Make your own build from source only if there is no build you can use, and say that you did.
+8. **Run the tests on that baseline.** Checks on existing behavior should pass, and checks on the new behavior should fail. Anything else is a finding about the criteria, the test or the product. The story is locked by now, so the owner approves any change to the criteria. Never run a build with a known crash or blocking bug that's already fixed, not even to compare it with the fix. Use the results already recorded for it.
+
+## Supported devices
+
+1. **Look for the answer first,** in the story, then in the project settings.
+2. **If neither says, or the story says the owner hasn't confirmed it, ask the owner through the coordinator:** "Which devices does this support? Until you say, I'll test every kind it can run on." The coordinator adds the question to "Waiting for the owner" in the tracker.
+3. **Don't wait for the answer.** Treat the build as universal, which means every kind of device it can run on:
+
+| The product is | Universal means |
+|---|---|
+| A mobile app | Phones and tablets, and any other device the build installs on, such as a computer, foldable, watch or TV |
+| A website | Phones, tablets and computers, in each major browser |
+| A desktop app or command-line tool | Each operating system it can run on |
+| An API or service | Each kind of client and environment it can run with |
+
+4. **Once the owner answers,** the coordinator records it in the project settings, so nobody asks again. If a story is already locked, the owner's answer is the approval to change its supported devices.
+
+For anything with a screen, include the smallest and largest sizes, and each orientation the product allows.
+
+A criterion works only if it works on every supported kind of device. If you couldn't test one, the result is "Not fully tested", and the results page says which one and why. The owner can accept that gap when approving the result. Never leave a kind of device out without saying so.
 
 ## When there is a build
 
 1. **Proposed: check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator.
-2. Run the same tests on the build, and compare with the results recorded for the baseline.
+2. Run the same tests on the build, on every supported kind of device, and compare with the results recorded for the baseline.
 3. Cover what was listed as not tested last time.
 4. Give a verdict on each criterion. Judge separately from Product. Note any [sign that the separation failed](../flow.md#known-limit-and-when-to-revisit-it).
 
@@ -37,7 +57,8 @@ QA reports problems and doesn't fix them.
 Each project has **one results page**. Update it after every run, newest first, and keep the earlier runs. Each run shows:
 
 - the build tested and the build it was compared with: commit and date, and version if it has one
-- a result for each criterion
+- the devices it was tested on, and whether the owner chose them or the build was treated as universal
+- a result for each criterion, naming the device where it differs between them
 - what a user would see where something failed
 - bugs found
 - what was not tested, and why
@@ -46,7 +67,7 @@ Give each criterion one of these results:
 
 | Result | Meaning |
 |---|---|
-| Works | Meets the criterion |
+| Works | Meets the criterion on every supported kind of device |
 | Not built yet | Fails only because the change doesn't exist yet |
 | Real problem | Fails and shouldn't |
 | Not fully tested | No verdict yet |

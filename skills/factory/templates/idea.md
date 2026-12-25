@@ -1,7 +1,8 @@
 # NNN — Title
 
-- **Status:** draft | specced | building | verifying | shipped | parked
+- **Status:** idea | drafting | needs approval | locked | building | testing | merged | released | parked | dropped
 - **Platform / Stack:** (web, backend, mobile, CLI, AI-native, ...)
+- **Supported devices:** (list them, or "universal, not confirmed by the owner")
 - **Owner:** 
 - **Created:** YYYY-MM-DD
 

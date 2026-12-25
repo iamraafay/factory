@@ -1,6 +1,6 @@
 {
   "name": "@factory/holdout-verify-ios",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Holdout Verify Runner for Swift and iOS: black-box XCUITest scenarios agents cannot read or game",
   "type": "module",
   "license": "MIT",

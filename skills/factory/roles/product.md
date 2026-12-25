@@ -6,6 +6,7 @@ Work out what the owner means, write it down so others can build and test it, an
 
 - The owner's idea, and the conversation about it.
 - The current product: the running app, its code and its tests.
+- The project's [tracker](../flow.md#the-tracker).
 
 ## Never gets
 
@@ -13,19 +14,22 @@ Work out what the owner means, write it down so others can build and test it, an
 
 ## Before the build
 
-1. **Use the real product first.** Run it, watch it, and write down what a user sees. Read the code afterwards.
-2. **Confirm the current rules with the owner.** Show concrete before-and-after examples. The code shows what the product does, not what the owner intended.
-3. **Write the requirements** in plain user language.
-4. **Write the story and its acceptance criteria.** Each criterion describes one thing a user can observe. Say what must not change as well as what must.
-5. **Prototype the options.** Give the owner a few designs to try, with a recommendation.
-6. **Get the owner's approval of the prototype.** **Proposed:** with it, list in a few plain lines what changes and what stays the same, because a prototype can't show everything.
-7. **Take the story through the [story debate](../flow.md#the-story-debate).** Fix each blocker or explain why the story is right. Whoever raised it decides whether it's cleared.
-8. **Send anything that changes what the owner approved back to the owner,** even if every reviewer agrees with it.
-9. **Keep test notes in a separate doc.** The Builder reads the locked docs, so nothing about testing belongs in them.
+1. **Read the tracker first.** It shows what the owner has already asked for, decided or turned down.
+2. **Use the real product.** Run it, watch it, and write down what a user sees. Read the code afterwards.
+3. **Confirm the current rules with the owner.** Show concrete before-and-after examples. The code shows what the product does, not what the owner intended.
+4. **Write the requirements** in plain user language.
+5. **Write the story and its acceptance criteria.** Each criterion describes one thing a user can observe. Say what must not change as well as what must. Say which devices the story supports, from the project settings or the owner. If neither says, write "universal, not confirmed by the owner", which means every kind of device the build can run on.
+6. **Prototype the options.** Give the owner a few designs to try, with a recommendation.
+7. **Get the owner's approval of the prototype.** **Proposed:** with it, list in a few plain lines what changes and what stays the same, because a prototype can't show everything.
+8. **Take the story through the [story debate](../flow.md#the-story-debate).** Fix each blocker or explain why the story is right. Whoever raised it decides whether it's cleared.
+9. **Send anything that changes what the owner approved back to the owner,** even if every reviewer agrees with it.
+10. **Keep test notes in a separate doc.** The Builder reads the locked docs, so nothing about testing belongs in them.
 
 The story locks when no blockers are open.
 
 If a change to the product's rules comes up, treat it as its own story, and show its effect before asking the owner to choose.
+
+Tell the coordinator about every idea you split out of the story, so it goes in the tracker. Don't edit the tracker yourself.
 
 ## After the lock
 

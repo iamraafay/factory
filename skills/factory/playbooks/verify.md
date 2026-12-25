@@ -14,7 +14,7 @@ No work reaches human review until it passes its gate. The gate is defined in th
 1. [QA](../roles/qa.md) writes scenarios from the locked criteria, before the build starts. Each is one observable behavior.
 2. Store them where the worker can't see them in its run (a separate folder, CI-only job, or a private location). The result is visible to everyone; the content isn't.
 3. The worker opens a PR, or hands over its branch if the project doesn't use them. CI runs layers 1–3. Without CI, run each with the command in the spec.
-4. A verifier (agent or CI job) runs layer 4 and attaches proof to the PR.
+4. A verifier (agent or CI job) runs layer 4 and attaches proof to the PR. It covers every [supported kind of device](../roles/qa.md#supported-devices).
 5. On failure the report goes back to the worker. It fixes and re-runs. Humans are not pulled in yet.
 6. On pass the PR is marked ready, with proof, for human review.
 7. Reviewer approves, merges, and the result goes to the [ship log](ship-log.md) if the project keeps one.
@@ -33,10 +33,10 @@ To run the holdout scenarios automatically, see [test runners](../test-runners.m
 
 | Kind | Live check |
 |------|------------|
-| Web | Headless browser walks the main flow; screenshot attached |
+| Web | Headless browser walks the main flow at phone, tablet and computer sizes; screenshots attached |
 | Backend/API | Contract tests against a running instance; sample responses logged |
 | CLI | Run commands in a clean container; assert output and exit codes |
-| Mobile/desktop | Launch in simulator/emulator; capture screenshot or clip |
+| Mobile/desktop | Launch in a simulator/emulator for each supported kind of device; capture screenshot or clip |
 | AI-native | Fixed eval set with pass thresholds; failing cases listed |
 
 ## Done means
