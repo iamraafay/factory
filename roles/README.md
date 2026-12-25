@@ -10,19 +10,24 @@ Three separate agents take a change from idea to verified build. One agent never
 
 Two more take part without a role file:
 
-- **The owner** approves the story at the start and the result at the end.
-- **The coordinator** starts each agent with its role file, passes work between them, and brings decisions to the owner. It never approves on the owner's behalf.
+- **The owner** approves the prototype at the start and the result at the end.
+- **The coordinator** starts each agent with its role file, passes work between them, and brings decisions to the owner. It never approves on the owner's behalf, and never clears a blocker.
 
 Anything marked **Proposed** is not settled. Agents can work that way for now, but the owner hasn't agreed to it as a rule.
+
+The [story debate](#the-story-debate) is **Proposed**, and on trial. The next Carry story uses it first, and then the owner decides whether it stays. Until then, the owner still approves every other story before it locks.
 
 ## The flow
 
 ```mermaid
 flowchart TD
-    P["Product: requirements, story, criteria, design"] --> A{"Owner approves"}
-    A -->|"locked"| Q1["QA: check the criteria"]
-    Q1 -->|"wording to fix"| A
-    Q1 -->|"criteria are sound"| Q2["QA: write hidden tests, run them on the previous build"]
+    P["Product: draft story, criteria, prototype"] --> A{"Owner approves the prototype"}
+    A -->|"approved"| D["Story debate: reviewers raise blockers"]
+    D -->|"open blockers, rounds 1 and 2"| F["Product: fix or answer"]
+    F -->|"whoever raised it clears it or keeps it"| D
+    D -->|"would change what was approved"| A
+    D -->|"open blockers, round 3"| X{"Owner decides what next"}
+    D -->|"no open blockers: locked"| Q2["QA: write hidden tests, run them on the previous build"]
     Q2 --> G{"Owner says go"}
     G --> B["Builder: build on its own branch"]
     B --> V["QA: run the hidden tests on the new build"]
@@ -36,35 +41,61 @@ flowchart TD
 
 | Step | Who | Hands over | To |
 |---|---|---|---|
-| 1 | Product | Requirements, story, acceptance criteria and design | Owner, for approval |
-| 2 | QA | Problems in the criteria, with suggested wording | Owner, for approval. Product then updates the docs |
-| 3 | QA | Results of its hidden tests on the previous build | Results page |
-| 4 | Owner | The go to build | Builder, with the approved docs only |
-| 5 | Builder | A branch and a build | QA and Product |
-| 6 | QA and Product | Two separate verdicts | Owner if both say yes. Builder if either says no, up to the round limit |
-| 7 | Owner | Approval of the result | Merge |
+| 1 | Product | A prototype | Owner, for approval |
+| 2 | Product | Requirements, story, acceptance criteria and the approved prototype | Reviewers, for the debate |
+| 3 | Reviewers | Blockers, with suggested wording | Product, until none are open. Then the story locks |
+| 4 | QA | Results of its hidden tests on the previous build | Results page |
+| 5 | Owner | The go to build | Builder, with the locked docs only |
+| 6 | Builder | A branch and a build | QA and Product |
+| 7 | QA and Product | Two separate verdicts | Owner if both say yes. Builder if either says no, up to the round limit |
+| 8 | Owner | Approval of the result | Merge |
+
+## The story debate
+
+Before a story locks, reviewers argue against it.
+
+- **Agreed:** the Builder has no say in the debate, in any form. It doesn't review the story, and no other agent speaks for it.
+- **Proposed:** QA is the only reviewer for the trial.
+
+1. **It starts once the owner has approved the prototype.** Reviewers check the story against that prototype. If Product has misunderstood the owner, reviewers working from the same description could miss it, so the owner looks first.
+2. **Whoever raises a blocker clears it.** Product fixes the story or explains why it's right, but can't dismiss a blocker. Otherwise it would be judging its own work.
+3. **Reviewers can tighten the wording, not change what the product does.** Anything that would change what the owner approved goes back to the owner.
+4. **QA shares its objections, not its tests.** "This criterion doesn't say what counts as easy to see" is fine. The test QA plans for it is not, because the Builder reads the story that comes out.
+5. **Up to three rounds,** counted separately from the Builder's three.
+6. **The story locks when no blockers are open.** The owner doesn't have to approve it again.
+
+These details fill gaps in the idea, and the owner hasn't been asked about them yet:
+
+- **Proposed:** a blocker is a reason the story shouldn't lock as written: it contradicts itself, the prototype or the current product, misses a case, or can't be tested. Other comments are suggestions, and don't hold up the lock.
+- **Proposed:** in a round, reviewers raise or keep their blockers, and Product answers each one.
+- **Proposed:** if a blocker is still open in the third round, the story goes to the owner with both sides.
+- **Proposed:** if it isn't clear whether a change is only wording, treat it as a change to what was approved.
+- **Proposed:** the coordinator tells the owner when a story locks, and what changed in the debate.
 
 ## Where the owner's approval is needed
 
-1. **The story**, with its requirements, criteria and design. Approval locks them.
-2. **Any change to a locked criterion**, whoever asks for it.
-3. **Starting the Builder.** An approved story is not a go.
-4. **The result.** Nothing merges without it.
-5. **What happens after three failed rounds**, if it comes to that.
+1. **The prototype.** The story debate can't start without it.
+2. **Any change to what the owner approved**, before or after the lock.
+3. **Any change to a locked criterion**, whoever asks for it.
+4. **Starting the Builder.** A locked story is not a go.
+5. **The result.** Nothing merges without it.
+6. **What happens after three failed rounds** with the Builder, or (proposed) in the story debate.
 
 ## Rules
 
-1. **Criteria lock on approval.** Otherwise they could be adjusted to fit what got built.
+1. **Criteria lock before the build.** Otherwise they could be adjusted to fit what got built.
 2. **Both have to say yes.** QA and Product judge separately, and neither can overrule the other.
 3. **The Builder hears what is wrong, not how it was tested.** "The 1 is hard to see on dark tiles" is fine. The check that found it is not.
-4. **Three rounds per story.** A round is one build judged by QA and Product. If the third is still a no, the story goes back to the owner, who decides whether to change it, allow more rounds or stop. Every "what is wrong" message tells the Builder a little more about the hidden tests, so with enough rounds it could build to pass them.
+4. **Three build rounds per story.** A round is one build judged by QA and Product. If the third is still a no, the story goes back to the owner, who decides whether to change it, allow more rounds or stop. Every "what is wrong" message tells the Builder a little more about the hidden tests, so with enough rounds it could build to pass them.
 
 ## Who sees what
 
 | | Product | QA | Builder |
 |---|---|---|---|
 | Brainstorm with the owner | Yes | No (proposed) | No |
-| Approved requirements, story and design | Yes | Yes | Yes |
+| Approved prototype | Yes | Yes | Yes |
+| Story debate | Yes | Yes | No (proposed) |
+| Locked requirements, story and design | Yes | Yes | Yes |
 | Notes on what existing tests cover | Yes | Yes | No |
 | Hidden tests | No (proposed) | Yes | No |
 | QA results, by criterion | Yes | Yes | Yes |

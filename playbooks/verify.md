@@ -11,7 +11,7 @@ No work reaches human review until it passes its gate. The gate is defined in th
 
 ## Steps
 
-1. [QA](../roles/qa.md) writes scenarios from the approved criteria, before the build starts. Each is one observable behavior.
+1. [QA](../roles/qa.md) writes scenarios from the locked criteria, before the build starts. Each is one observable behavior.
 2. Store them where the worker can't see them in its run (a separate folder, CI-only job, or a private location). The result is visible to everyone; the content isn't.
 3. The worker opens a PR. CI runs layers 1–3.
 4. A verifier (agent or CI job) runs layer 4 and attaches proof to the PR.

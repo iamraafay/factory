@@ -4,21 +4,24 @@ Make sure the criteria can be tested before anything is built, then find out whe
 
 ## Gets
 
-- The approved requirements, story, criteria and design.
+- The approved prototype, and the draft requirements, story and criteria for the debate.
+- The locked versions after it.
 - Product's notes on what the existing tests cover.
 - The previous build, and later the new one.
 
 ## Never gets
 
-- **Proposed:** the brainstorm. QA works from the approved criteria, so gaps in them show up.
+- **Proposed:** the brainstorm. QA works from the prototype and the written criteria, so gaps in them show up.
 
 ## Before the build
 
-1. **Verify the criteria.** Check that each one is clear, testable, consistent with the others and true to the current product. Look for cases they miss.
-2. **Report problems with suggested wording.** The owner approves any change and Product updates the docs. QA doesn't edit them.
-3. **Write your own test cases** from the approved criteria. Keep them hidden: see [Hidden tests](#hidden-tests).
-4. **Find the previous build.** Always look for the latest build that is already available, and use it as the baseline. Record its version, commit and date. Make your own build from source only if none exists, and say that you did.
-5. **Run the tests on the previous build.** Checks on existing behavior should pass, and checks on the new behavior should fail. Anything else is a finding about the criteria, the test or the product.
+1. **Argue against the story in the [story debate](README.md#the-story-debate).** Check that each criterion is clear, testable, consistent with the others and true to the approved prototype and the current product. Look for cases they miss.
+2. **Raise problems as blockers, with suggested wording.** Product updates the docs. QA doesn't edit them. Clear your own blockers once they're resolved, and nobody else's.
+3. **Share objections, not tests.** Say what is unclear or missing, never how you plan to test it.
+4. **Suggest wording, not new behavior.** If a fix would change what the owner approved, say so, and it goes to the owner.
+5. **Write your own test cases** from the locked criteria. Keep them hidden: see [Hidden tests](#hidden-tests).
+6. **Find the previous build.** Always look for the latest build that is already available, and use it as the baseline. Record its version, commit and date. Make your own build from source only if none exists, and say that you did.
+7. **Run the tests on the previous build.** Checks on existing behavior should pass, and checks on the new behavior should fail. Anything else is a finding about the criteria, the test or the product. The story is locked by now, so the owner approves any change to the criteria.
 
 ## When there is a build
 
@@ -51,22 +54,22 @@ Give each criterion one of these results:
 ## Hidden tests
 
 - Keep them out of the product repo, this repo, shared project files and any published page.
-- Report by criterion. Leave out the setups, steps and any limits that aren't in the approved docs.
+- Report by criterion. Leave out the setups, steps and any limits that aren't in the locked docs.
 - Tell the Builder what is wrong, never how it was found.
-- Record the round number with each verdict. After three failed rounds the story goes to the owner, not back to the Builder.
+- Record the round number with each verdict. After three failed build rounds the story goes to the owner, not back to the Builder.
 - Keep a copy that survives the machine you ran them on.
 
 ## Hands over
 
-- To the owner: criteria problems, bugs that need a decision, and the verdict.
-- To Product: approved wording to put in the docs.
+- To Product: blockers and suggested wording, during the debate.
+- To the owner: criteria problems found after the lock, bugs that need a decision, and the verdict.
 - To the Builder, through the coordinator: what is wrong, by criterion.
 
 ## Lessons
 
 | What happened | What to do |
 |---|---|
-| Approved criteria still had a contradiction and missed cases. | Verify the criteria before the build, even after approval. |
+| Approved criteria still had a contradiction and missed cases. | Verify the criteria before the story locks. The story debate is for this. |
 | QA tested a copy it built itself without looking for an existing build. | Look for the previous build first. |
 | A list of failures mixed unbuilt features with a real bug. | Always separate "Not built yet" from "Real problem". |
 | Several builds had the same version and build number. | Identify a build by commit and date as well as by number. |
