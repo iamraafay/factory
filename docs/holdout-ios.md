@@ -55,7 +55,7 @@ The same runner works on your Mac with no GitHub environment variables. Local mo
 One-time setup:
 
 ```bash
-git clone --branch v0.4.0 https://github.com/iamraafay/factory.git ~/factory
+git clone --branch v0.5.0 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner-ios
 ```
 
@@ -103,7 +103,7 @@ Output is a redacted pass/fail summary on stdout, and the exit code is `0` only 
 
 ## Selective holdout runs (`featureMap` + `--changed-only`)
 
-Selective runs are an iteration aid for tight agent loops. A selective pass never replaces the full suite before merge or release.
+A selective run tests what a pull request could affect. It doesn't replace the full suite, which runs [overnight once enough has changed](../skills/factory/flow.md#the-nightly-full-run) and before a release.
 
 Add an optional `featureMap` to `holdout.config.yml`. Each feature lists the repo file globs that belong to it and the scenario tags or name prefixes that cover it. The reserved `shared` entry lists files that affect every feature (engine, model, persistence, app entry point). Scenario tags live in the hidden bundle's `manifest.yml`, so the public config only names coarse bucket labels.
 
@@ -111,6 +111,7 @@ Add an optional `featureMap` to `holdout.config.yml`. Each feature lists the rep
 featureMap:
   shared:
     paths: ["MyApp/MyAppEngine.swift", "MyApp/MyAppModel.swift", "MyApp/MyApp.swift"]
+    scenarios: ["core"]            # optional: what --no-full runs when it can't tell what a change affects
   audio-haptics:
     paths: ["MyApp/MyAppSound.swift", "MyApp/MyAppHaptics.swift", "MyApp/Sounds/**"]
     scenarios: ["audio-haptics"]   # "tags" and "prefixes" are accepted as aliases
@@ -132,11 +133,14 @@ A scenario matches a label when one of its tags equals the label, or when its te
 | --- | --- | --- |
 | `--changed-only` | off | Run only the hidden scenarios for features changed since `--base-ref` |
 | `--base-ref <ref>` | `main` | Base ref for `--changed-only`; `origin/<ref>` is tried if `<ref>` does not resolve. Changed files include branch commits since the merge base, staged and unstaged edits, and untracked files |
+| `--no-full` | off | With `--changed-only`, never fall back to full. See below |
 | `--full` | off | Run every hidden scenario; wins if `--changed-only` is also passed |
 
 With neither flag, the runner behaves exactly as `v0.2.0` and runs the full suite.
 
 **Safety rule: fall back to full.** A `--changed-only` run becomes a full run when a changed file matches no feature glob, matches `shared`, `holdout.config.yml`, project or build config (`*.xcodeproj/**`, `*.xcworkspace/**`, `project.yml`, `Package.swift`, `Package.resolved`, `*.entitlements`, `*.xcconfig`), or `runner-ios/**`; when the repo has no `featureMap`; when the hidden manifest has no tags; when the selected buckets match zero scenarios or the selected tests cannot be targeted; when `--base-ref` cannot be resolved or the diff fails; or when `--full` is passed. The report then shows a short generic line such as `selective run fell back to full: unmapped change`.
+
+**On pull requests: `--changed-only --no-full`.** Where `--changed-only` alone would fall back to full because of a shared, protected or unmapped file, this runs the features it can match plus the core scenarios listed under `shared`. The report then says `Full run needed`, with the reason. If no scenario can be selected at all, the run fails, so it never passes without testing anything.
 
 Selected scenarios are passed to `xcodebuild test` with `-only-testing:<TestTarget>/<TestClass>/<testMethod>`, resolved inside the isolated `0700` temp directory.
 
@@ -167,4 +171,4 @@ releaseSafety:
 
 A failing sealed-launch or release-safety check fails the holdout run. The argument allow-list and static guard check run before the Simulator tests start; the Release build check runs after them.
 
-The GitHub Action accepts optional `changed-only`, `full`, and `release-check` inputs; `changed-only` uses the action's `base` input (or the pull request base branch) as `--base-ref`.
+The GitHub Action accepts optional `changed-only`, `no-full`, `full`, and `release-check` inputs; `changed-only` uses the action's `base` input (or the pull request base branch) as `--base-ref`.

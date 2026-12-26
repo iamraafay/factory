@@ -9,6 +9,7 @@ export const BOOLEAN_FLAGS = new Set([
   "check-tamper",
   "help",
   "changed-only",
+  "no-full",
   "full",
   "release-check",
 ]);
@@ -79,6 +80,11 @@ export function resolveRunOptions(
     }
   }
 
+  if (flags["no-full"] === "true") {
+    if (flags["changed-only"] !== "true") throw new Error("--no-full only works with --changed-only");
+    if (flags["full"] === "true") throw new Error("Choose --full or --no-full, not both");
+  }
+
   const configFile = optional("config") ? resolvePath(flags["config"]) : undefined;
   const repoFlag = optional("workspace") ?? optional("repo");
   const targetFlag = optional("target");
@@ -113,6 +119,7 @@ export function resolveRunOptions(
       keepSimulator: flags["keep-simulator"] === "true",
       changedOnly: flags["changed-only"] === "true",
       full: flags["full"] === "true",
+      noFull: flags["no-full"] === "true",
       selectionBaseRef: optional("base-ref") ?? "main",
       releaseCheck: flags["release-check"] === "true",
     },

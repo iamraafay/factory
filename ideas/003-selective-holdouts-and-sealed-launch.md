@@ -38,6 +38,8 @@ Add two optional, maintainer-owned features to `holdout.config.yml` and `runner-
 
 Selective runs are an iteration aid only. A `--changed-only` pass never replaces the full suite before merge or release.
 
+> **Changed in v0.5.0:** a merge no longer needs the full suite. It runs [overnight once enough has changed](../skills/factory/flow.md#the-nightly-full-run), and before a release. `--no-full` keeps a pull request from falling back to it.
+
 ### Part 2 — DEBUG-only Sealed Launch States (`sealedLaunchStates`)
 
 1. **Optional `sealedLaunchStates` map in `holdout.config.yml`.** Declares named launch arguments that the app honors only in `#if DEBUG` builds, each with a plain description of the state it seeds. For example:

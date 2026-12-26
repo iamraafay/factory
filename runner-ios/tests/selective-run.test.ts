@@ -251,6 +251,63 @@ test("fallback: diff unavailable outside git", async () => {
   }
 });
 
+async function runNoFull(h: H, core = true) {
+  if (core) {
+    const cfg = path.join(h.repo, "holdout.config.yml");
+    fs.writeFileSync(cfg, fs.readFileSync(cfg, "utf8").replace("  shared:\n", '  shared:\n    scenarios: ["game-over"]\n'));
+    h.git("commit", "-qam", "core scenarios");
+  }
+  return (edit: string) => {
+    fs.writeFileSync(path.join(h.repo, edit), "// edit\n");
+    return runIosHoldout({ ...h.options, changedOnly: true, noFull: true });
+  };
+}
+
+test("--no-full: a mapped change runs only its own bucket", async () => {
+  const h = setup();
+  try {
+    const r = await (await runNoFull(h))("MyApp/MyAppSound.swift");
+    assert.deepEqual(onlyTesting(h.testArgs[0]), ["-only-testing:HoldoutUITests/HoldoutUITests/testSoundToggle"]);
+    assert.doesNotMatch(r.cliText, /Full run needed/);
+  } finally {
+    h.cleanup();
+  }
+});
+
+test("--no-full: a shared or unmapped change runs mapped and core scenarios, and says a full run is needed", async () => {
+  for (const [edit, reason] of [["MyApp/MyAppEngine.swift", /shared or protected change/], ["New.swift", /unmapped change/]] as const) {
+    const h = setup();
+    try {
+      const run = await runNoFull(h);
+      fs.writeFileSync(path.join(h.repo, "MyApp", "MyAppSound.swift"), "// edit\n");
+      const r = await run(edit);
+      assert.deepEqual(onlyTesting(h.testArgs[0]).sort(), [
+        "-only-testing:HoldoutUITests/HoldoutUITests/testGameOver",
+        "-only-testing:HoldoutUITests/HoldoutUITests/testSoundToggle",
+      ]);
+      assert.deepEqual(r.report.selection?.buckets, ["audio-haptics", "shared"]);
+      assert.match(r.report.selection?.fullRunNeeded ?? "", reason);
+      assert.match(r.cliText, /Full run needed: /);
+      assert.match(r.prCommentMd, /\*\*Full run needed:\*\* /);
+    } finally {
+      h.cleanup();
+    }
+  }
+});
+
+test("--no-full: fails instead of passing when nothing can be selected", async () => {
+  const noCore = setup();
+  const noMap = setup({ featureMap: false });
+  try {
+    await assert.rejects((await runNoFull(noCore, false))("MyApp/MyAppEngine.swift"), /Nothing was tested/);
+    await assert.rejects((await runNoFull(noMap, false))("MyApp/MyAppSound.swift"), /no feature map. Nothing was tested/);
+    assert.equal(noCore.testArgs.length + noMap.testArgs.length, 0);
+  } finally {
+    noCore.cleanup();
+    noMap.cleanup();
+  }
+});
+
 test("--full wins over --changed-only and runs everything", async () => {
   const h = setup();
   try {

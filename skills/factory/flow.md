@@ -106,6 +106,19 @@ These details fill gaps in the idea, and the owner hasn't been asked about them 
 - **Proposed:** if it isn't clear whether a change is only wording, treat it as a change to what was approved.
 - **Proposed:** the coordinator tells the owner when a story locks, and what changed in the debate.
 
+## The nightly full run
+
+**Agreed:** a pull request doesn't get a full test run. QA runs [the tests it could affect](roles/qa.md#which-tests-to-run), and every test runs overnight once enough has changed on the main branch.
+
+1. **A script decides, not an agent,** so a quiet night uses no AI. [full-run-due.sh](scripts/full-run-due.sh) counts the lines added and removed since the last full run that passed. Small changes add up from night to night until they reach the limit. [Setting it up](test-runners.md#every-night) takes one scheduled job.
+2. **Proposed:** the limit is 300 lines, not counting Markdown files. A project can [change it](SKILL.md#project-settings).
+3. **Proposed:** a change to a shared path makes a full run due whatever its size. Shared paths are the code most features depend on, and any file QA couldn't match to a feature. The coordinator keeps the list in the scheduled job.
+4. **The full run is scripted too.** Start an agent only if a test fails, and only if that failure hasn't been reported yet.
+5. **If it fails,** QA finds which change caused it, by criterion. The coordinator adds it to the tracker and tells the owner. The changes keep counting until a full run passes, so it normally runs again the next night.
+6. **Proposed:** every release gets a full run first, whatever the limit says. Nothing is released while a full run is failing, unless the owner accepts the problem.
+
+The risk is that a change can break something its own tests don't cover, and that can stay on the main branch until the next full run.
+
 ## When a broken build is fixed
 
 As soon as a fix for a crash or blocking bug is ready, the coordinator:
