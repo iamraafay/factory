@@ -46,11 +46,27 @@ A criterion works only if it works on every supported kind of device. If you cou
 ## When there is a build
 
 1. **Proposed: check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator.
-2. Run the same tests on the build, on every supported kind of device, and compare with the results recorded for the baseline.
+2. **Run only the tests the change could affect,** on every supported kind of device, and compare with the results recorded for the baseline. See [Which tests to run](#which-tests-to-run).
 3. Cover what was listed as not tested last time.
-4. Give a verdict on each criterion. Judge separately from Product. Note any [sign that the separation failed](../flow.md#known-limit-and-when-to-revisit-it).
+4. Give a verdict on each criterion. For one you didn't retest, keep the last result and name the build it came from. Judge separately from Product. Note any [sign that the separation failed](../flow.md#known-limit-and-when-to-revisit-it).
 
 QA reports problems and doesn't fix them.
+
+## Which tests to run
+
+Running every test on every build uses up time and the owner's AI usage. A pull request gets the tests it could affect, and the [nightly full run](../flow.md#the-nightly-full-run) looks for anything they missed.
+
+| When | Run |
+|---|---|
+| First build of a story | All of the story's own tests, plus existing tests for the features the changed files affect |
+| Later builds of the story | What failed or wasn't fully tested last time, plus tests for the features affected since the last build you tested |
+| A build with the same code as one you tested | Nothing. Reuse the results. Two commits have the same code if `git rev-parse <commit>^{tree}` prints the same value for both |
+| Overnight | Every scripted test, if enough has changed |
+| **Proposed:** before a release | Every test, however little has changed. Reuse the last full run if it passed on the same code |
+
+1. **List the changed files** with `git diff --name-only <last tested commit> <new commit>`, and work out which features they affect.
+2. **Proposed: if a change touches shared code, or you can't tell what it affects,** don't run everything. Run the tests you can match, plus a few core tests of what users do most. Write "Full run needed" in the results, with the reason, and ask the coordinator to add the file to the [shared paths](../flow.md#the-nightly-full-run). That makes a full run due that night once the change is merged.
+3. **Script any test you expect to repeat.** A script uses little or no AI usage. An agent that works through the app and reads screenshots uses a lot, so keep that for what a script can't judge, and only for affected features.
 
 ## Results
 

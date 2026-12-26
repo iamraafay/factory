@@ -50,11 +50,14 @@ export function selectionLines(report: IosRunReport, style: "cli" | "md"): strin
       lines.push(label("Run mode", "full"));
     }
     lines.push(label("Results", countLine(report)));
+    if (sel.fullRunNeeded) {
+      lines.push(label("Full run needed", `${sel.fullRunNeeded}, so other features may be affected`));
+    }
     if (sel.mode === "selective") {
       lines.push(
         style === "md"
-          ? "_Selective runs are an iteration aid only; run --full before merge or release._"
-          : "Selective runs are an iteration aid only; run --full before merge or release.",
+          ? "_A selective run doesn't replace a full run before a release._"
+          : "A selective run doesn't replace a full run before a release.",
       );
     }
   }

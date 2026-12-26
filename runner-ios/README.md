@@ -24,6 +24,7 @@ Outside GitHub Actions the runner switches to local mode automatically: `npm run
 ## Selective runs and sealed launch states (Idea #003)
 
 - `--changed-only [--base-ref <ref>]` runs only the hidden scenarios for the features changed since the base ref (default `main`), using the optional `featureMap` in `holdout.config.yml`. It falls back to the full suite whenever the selection is uncertain, and reports a short generic reason.
+- `--no-full`, with `--changed-only`, never falls back. It runs the core scenarios instead and reports that a full run is needed.
 - `--full` runs every hidden scenario and wins over `--changed-only`. With neither flag, behavior is unchanged from `v0.2.0`.
 - Optional `sealedLaunchStates` declares DEBUG-only launch arguments. Hidden scenarios may only pass declared arguments, and the runner fails if the app reads a declared argument outside `#if DEBUG`. `--release-check` adds an optional Release binary scan.
 

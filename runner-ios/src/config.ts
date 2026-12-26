@@ -90,13 +90,14 @@ function stringList(value: unknown, where: string): string[] {
 }
 
 const FEATURE_ENTRY_KEYS = new Set(["paths", "scenarios", "tags", "prefixes"]);
-const SHARED_KEYS = new Set(["paths"]);
+const SHARED_KEYS = FEATURE_ENTRY_KEYS;
 const FEATURE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 /**
  * featureMap:
  *   shared:
  *     paths: [...]
+ *     scenarios | tags | prefixes: [...]   (optional core scenarios for --no-full)
  *   <feature>:
  *     paths: [...]
  *     scenarios | tags | prefixes: [...]
@@ -106,6 +107,7 @@ export function parseFeatureMap(value: unknown): FeatureMap {
     throw new Error("holdout.config.yml: 'featureMap' must be a mapping of feature names");
   }
   const shared: string[] = [];
+  let sharedScenarios: string[] = [];
   const features: Record<string, FeatureMapEntry> = {};
   for (const [name, entry] of Object.entries(value)) {
     if (!FEATURE_NAME.test(name)) {
@@ -125,6 +127,7 @@ export function parseFeatureMap(value: unknown): FeatureMap {
         }
       }
       shared.push(...stringList(entry.paths, "featureMap.shared.paths"));
+      sharedScenarios = scenarioLabels(entry, "shared");
       continue;
     }
     if (!isMapping(entry)) {
@@ -135,17 +138,22 @@ export function parseFeatureMap(value: unknown): FeatureMap {
         throw new Error(`holdout.config.yml: unknown key "${key}" in featureMap.${name}`);
       }
     }
-    const scenarios = [
+    features[name] = {
+      paths: stringList(entry.paths, `featureMap.${name}.paths`),
+      scenarios: scenarioLabels(entry, name),
+    };
+  }
+  return { shared: [...new Set(shared)], ...(sharedScenarios.length > 0 ? { sharedScenarios } : {}), features };
+}
+
+function scenarioLabels(entry: Record<string, unknown>, name: string): string[] {
+  return [
+    ...new Set([
       ...stringList(entry.scenarios, `featureMap.${name}.scenarios`),
       ...stringList(entry.tags, `featureMap.${name}.tags`),
       ...stringList(entry.prefixes, `featureMap.${name}.prefixes`),
-    ];
-    features[name] = {
-      paths: stringList(entry.paths, `featureMap.${name}.paths`),
-      scenarios: [...new Set(scenarios)],
-    };
-  }
-  return { shared: [...new Set(shared)], features };
+    ]),
+  ];
 }
 
 const SEALED_STATE_KEYS = new Set(["argument", "description"]);
