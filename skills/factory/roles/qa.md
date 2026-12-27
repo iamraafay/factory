@@ -62,10 +62,10 @@ Running every test on every build uses up time and the owner's AI usage. A pull 
 | Later builds of the story | What failed or wasn't fully tested last time, plus tests for the features affected since the last build you tested |
 | A build with the same code as one you tested | Nothing. Reuse the results. Two commits have the same code if `git rev-parse <commit>^{tree}` prints the same value for both |
 | Overnight | Every scripted test, if enough has changed |
-| **Proposed:** before a release | Every test, however little has changed. Reuse the last full run if it passed on the same code |
+| Before a release | Every test, however little has changed. Reuse the last full run if it passed on the same code |
 
 1. **List the changed files** with `git diff --name-only <last tested commit> <new commit>`, and work out which features they affect.
-2. **Proposed: if a change touches shared code, or you can't tell what it affects,** don't run everything. Run the tests you can match, plus a few core tests of what users do most. Write "Full run needed" in the results, with the reason, and ask the coordinator to add the file to the [shared paths](../flow.md#the-nightly-full-run). That makes a full run due that night once the change is merged.
+2. **If a change touches shared code, or you can't tell what it affects,** don't run everything. Run the tests you can match, plus a few core tests of what users do most. Write "Full run needed" in the results, with the reason, and ask the coordinator to add the file to the [shared paths](../flow.md#the-nightly-full-run). That makes a full run due that night once the change is merged.
 3. **Script any test you expect to repeat.** A script uses little or no AI usage. An agent that works through the app and reads screenshots uses a lot, so keep that for what a script can't judge, and only for affected features.
 
 ## Results
