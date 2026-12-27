@@ -33,7 +33,7 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 The factory comes as an agent skill, for any kind of software and any coding agent that supports skills. In your project, run:
 
 ```bash
-npx skills add iamraafay/factory@v0.4.0
+npx skills add iamraafay/factory@v0.5.0
 ```
 
 Commit the files it adds, then tell your agent: "Use the factory for this story." Agents without skill support can read the same files, starting with `SKILL.md`.
@@ -61,13 +61,15 @@ Commit the files it adds, then tell your agent: "Use the factory for this story.
 ├── examples/                 # sample HTTP/CLI targets + public demo fixtures
 ├── scripts/
 │   ├── demo.mjs              # one-command cheat-vs-real demo
-│   └── check-release.mjs     # one version everywhere, and a skill that works on its own
+│   ├── check-release.mjs     # one version everywhere, and a skill that works on its own
+│   └── full-run-due.test.mjs # tests for the nightly check
 ├── announcements/
 │   └── 001-factory-journey-begins.md  # draft X thread (unposted until approved)
 ├── skills/factory/           # the skill a project installs
 │   ├── SKILL.md              # where an agent starts, and the project settings
 │   ├── flow.md               # who hands what to whom, and where the owner approves
-│   ├── test-runners.md       # how to add a runner to a project
+│   ├── test-runners.md       # how to add a runner to a project, and the nightly full run
+│   ├── scripts/              # decides whether a nightly full run is due
 │   ├── roles/                # Product, QA, Builder
 │   ├── playbooks/            # spec, verify, shift-left, ship log
 │   └── templates/            # a spec for each idea, and the tracker for all of them

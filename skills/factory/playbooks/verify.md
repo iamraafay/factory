@@ -9,6 +9,8 @@ No work reaches human review until it passes its gate. The gate is defined in th
 3. **Holdout scenarios** — end-to-end "given / when / then" checks written from the spec and kept out of the worker's context, so it can't just fit to them.
 4. **Live check** — run the real thing (app, CLI, service, page) in a clean environment and capture proof: screenshot, clip, terminal log, or response.
 
+Layers 3 and 4 cover [what the change could affect](../roles/qa.md#which-tests-to-run), not everything. The [nightly full run](../flow.md#the-nightly-full-run) covers the rest.
+
 ## Steps
 
 1. [QA](../roles/qa.md) writes scenarios from the locked criteria, before the build starts. Each is one observable behavior.

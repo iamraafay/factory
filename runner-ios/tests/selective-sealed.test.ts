@@ -102,7 +102,7 @@ test("config rejects malformed featureMap and sealedLaunchStates", () => {
     ["featureMap:\n  board: nope\n", /featureMap\.board/],
     ["featureMap:\n  board:\n    paths: [1]\n", /paths/],
     ["featureMap:\n  board:\n    paths: [A.swift]\n    bogus: 1\n", /unknown key "bogus"/],
-    ["featureMap:\n  shared:\n    paths: [A.swift]\n    scenarios: [x]\n", /unknown key "scenarios"/],
+    ["featureMap:\n  shared:\n    paths: [A.swift]\n    core: [x]\n", /unknown key "core"/],
     ["sealedLaunchStates: [x]\n", /sealedLaunchStates/],
     ["sealedLaunchStates:\n  a:\n    argument: no-dashes\n", /launch argument/],
     ["sealedLaunchStates:\n  a:\n    arg: \"--x\"\n", /unknown key "arg"/],
@@ -145,6 +145,14 @@ test("manifest reads scenario tags (per entry and top-level)", () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("CLI flags: --no-full needs --changed-only and excludes --full", () => {
+  const resolve = (...args: string[]) => resolveRunOptions(parseArgs(["run", ...args]).flags, {}, "/w").options;
+  assert.equal(resolve("--changed-only").noFull, false);
+  assert.equal(resolve("--changed-only", "--no-full").noFull, true);
+  assert.throws(() => resolve("--no-full"), /only works with --changed-only/);
+  assert.throws(() => resolve("--changed-only", "--no-full", "--full"), /not both/);
 });
 
 test("CLI flags: --changed-only, --base-ref default main, --full", () => {

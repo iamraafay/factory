@@ -22,8 +22,10 @@ export interface FeatureMapEntry {
 }
 
 export interface FeatureMap {
-  /** Globs whose change always means a full run. */
+  /** Globs whose change means a full run is needed. */
   shared: string[];
+  /** Tags or name prefixes of the core scenarios --no-full runs when it can't tell what a change affects. */
+  sharedScenarios?: string[];
   features: Record<string, FeatureMapEntry>;
 }
 
@@ -76,6 +78,8 @@ export interface SelectionSummary {
   buckets: string[];
   /** Short generic fallback reason (fallback mode only). */
   fallbackReason?: string;
+  /** Why a --no-full run could not cover the whole change, so a full run is still needed. */
+  fullRunNeeded?: string;
   /** Number of hidden scenarios selected vs total; counts only. */
   selectedCount?: number;
   totalCount?: number;

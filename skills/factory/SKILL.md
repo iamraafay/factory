@@ -3,7 +3,7 @@ name: factory
 description: Take a software change from idea to verified build with three separate agents, Product, QA and Builder, and the owner's approval at set points. Use when asked to use the factory, to plan, build or verify a story with it, to act as one of its roles, or to set it up in a project.
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Factory
@@ -49,6 +49,7 @@ A project can change these defaults in its agent instructions file, such as `AGE
 | How a build is identified | Commit and date. Add a version or build number if the project has one |
 | Where QA results go | One page or file the owner can open, with no hidden tests in it |
 | Where hidden tests are kept | A private place outside the repository. Ask the owner |
+| Nightly full run | Once 300 lines have changed since the last one that passed. Off until the project [schedules it](test-runners.md#every-night). See [the nightly full run](flow.md#the-nightly-full-run) |
 | Automatic hidden tests | Off. See [test-runners.md](test-runners.md) |
 | Ship log | Off |
 | Public posts | Off |
@@ -58,6 +59,7 @@ A project can change these defaults in its agent instructions file, such as `AGE
 1. Ask the owner for any setting you can't find out yourself, including which devices the product supports. Add the ones that differ to the project's agent instructions.
 2. Create the tracker from [templates/tracker.md](templates/tracker.md). If the project already has specs or a list of ideas, [bring them in](#adding-a-tracker-to-a-project-that-already-has-specs).
 3. Offer a [test runner](test-runners.md) only if one fits the project. The factory works without one.
+4. If the project has scripted tests, offer to schedule the [nightly full run](test-runners.md#every-night). Until it's scheduled, tell the owner that nothing catches what a pull request's own tests miss.
 
 ### Adding a tracker to a project that already has specs
 

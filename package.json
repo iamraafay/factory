@@ -1,12 +1,12 @@
 {
   "name": "factory",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "AI software engineering factory — Holdout Verify Runners (HTTP, CLI, Swift & iOS)",
   "scripts": {
     "build": "npm run build --prefix runner && npm run build --prefix runner-ios",
     "check-release": "node scripts/check-release.mjs",
-    "test": "npm run check-release && npm test --prefix runner && npm test --prefix runner-ios && npm test --prefix examples/tasks-api && npm test --prefix examples/tasks-cli",
+    "test": "npm run check-release && node --test scripts/full-run-due.test.mjs && npm test --prefix runner && npm test --prefix runner-ios && npm test --prefix examples/tasks-api && npm test --prefix examples/tasks-cli",
     "demo": "node scripts/demo.mjs",
     "holdout": "npm run holdout --prefix runner --",
     "holdout-ios": "npm run holdout-ios --prefix runner-ios --"

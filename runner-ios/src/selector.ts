@@ -220,6 +220,36 @@ export function selectFeaturesForChanges(
   return { full: false, buckets: sorted, labels };
 }
 
+/**
+ * Select for a --no-full run: the features the change maps to, plus the core scenarios when some of the
+ * change is shared, protected or unmapped. `fullRunNeeded` says why the selection doesn't cover everything.
+ */
+export function selectFeaturesWithoutFull(
+  files: string[],
+  featureMap: FeatureMap,
+  targetPrefix = "",
+): { buckets: string[]; labels: string[]; fullRunNeeded?: FallbackReason } {
+  const buckets = new Set<string>();
+  let fullRunNeeded: FallbackReason | undefined;
+  for (const file of files) {
+    const cls = classifyChangedFile(file, featureMap, targetPrefix);
+    if (cls.kind === "features") {
+      for (const feature of cls.features) buckets.add(feature);
+    } else if (cls.kind === "unmapped") {
+      fullRunNeeded ??= FALLBACK_REASONS.unmapped;
+    } else {
+      fullRunNeeded = FALLBACK_REASONS.shared;
+    }
+  }
+  const sorted = [...buckets].sort();
+  const labels = sorted.flatMap((name) => featureMap.features[name].scenarios);
+  if ((fullRunNeeded || files.length === 0) && featureMap.sharedScenarios) {
+    sorted.push("shared");
+    labels.push(...featureMap.sharedScenarios);
+  }
+  return { buckets: sorted, labels: [...new Set(labels)], fullRunNeeded };
+}
+
 export function manifestHasTags(manifest: IosScenarioManifest): boolean {
   return Object.values(manifest.scenarios).some((entry) => (entry.tags ?? []).length > 0);
 }

@@ -21,6 +21,7 @@ run options:
   --report-out <path>          Write the Markdown report to a file
   --no-comment                 Never post a GitHub PR comment
   --changed-only               Run only hidden scenarios for features changed since --base-ref (falls back to full)
+  --no-full                    With --changed-only: never fall back to full. Runs the core scenarios instead
   --base-ref <ref>             Base ref for --changed-only (default: main)
   --full                       Run every hidden scenario (wins over --changed-only)
   --release-check              Also build Release and scan the binary for sealed launch state strings

@@ -36,6 +36,7 @@ import {
   listChangedFiles,
   manifestHasTags,
   selectFeaturesForChanges,
+  selectFeaturesWithoutFull,
 } from "./selector.js";
 import { buildOnlyTestingArgs } from "./scenario-filter.js";
 import { validateSealedLaunchArguments } from "./sealed-launch.js";
@@ -73,6 +74,8 @@ export interface RunIosHoldoutOptions {
   changedOnly?: boolean;
   /** Run every hidden scenario; wins over changedOnly. */
   full?: boolean;
+  /** With changedOnly: never fall back to every scenario. Fails if nothing can be selected. */
+  noFull?: boolean;
   /** Base ref for --changed-only (default "main"). */
   selectionBaseRef?: string;
   /** Also build Release and scan the binary for sealed launch state strings. */
@@ -440,9 +443,12 @@ async function decideSelection(input: {
   if (!opts.changedOnly) {
     return { summary: { requested: "default", mode: "full", buckets: [] } };
   }
-  const fallback = (reason: string): SelectionDecision => ({
-    summary: { requested: "changed-only", mode: "fallback", buckets: [], fallbackReason: reason },
-  });
+  const fallback = (reason: string): SelectionDecision => {
+    if (opts.noFull) {
+      throw new Error(`--no-full could not select any scenarios: ${reason}. Nothing was tested.`);
+    }
+    return { summary: { requested: "changed-only", mode: "fallback", buckets: [], fallbackReason: reason } };
+  };
   if (!input.featureMap) return fallback(FALLBACK_REASONS.noFeatureMap);
 
   let changed;
@@ -455,11 +461,16 @@ async function decideSelection(input: {
 
   const rel = path.relative(input.repoDir, input.targetDir);
   const targetPrefix = rel && !rel.startsWith("..") && !path.isAbsolute(rel) ? rel.split(path.sep).join("/") : "";
-  const picked = selectFeaturesForChanges(changed.files, input.featureMap, targetPrefix);
-  if (picked.full) return fallback(picked.reason ?? FALLBACK_REASONS.unmapped);
+  const { buckets, labels, fullRunNeeded, fallbackReason } = pickFeatures(
+    changed.files,
+    input.featureMap,
+    targetPrefix,
+    Boolean(opts.noFull),
+  );
+  if (fallbackReason) return fallback(fallbackReason);
 
   if (!manifestHasTags(input.manifest)) return fallback(FALLBACK_REASONS.noTags);
-  const selected = filterScenariosByLabels(input.manifest, picked.labels);
+  const selected = filterScenariosByLabels(input.manifest, labels);
   if (selected.length === 0) return fallback(FALLBACK_REASONS.zeroScenarios);
   const onlyTesting = buildOnlyTestingArgs(selected, input.manifest, input.scenarioDir);
   if (!onlyTesting) return fallback(FALLBACK_REASONS.untargetable);
@@ -468,10 +479,26 @@ async function decideSelection(input: {
     summary: {
       requested: "changed-only",
       mode: "selective",
-      buckets: picked.buckets,
+      buckets,
+      ...(fullRunNeeded ? { fullRunNeeded } : {}),
       selectedCount: selected.length,
       totalCount: total,
     },
+  };
+}
+
+function pickFeatures(
+  files: string[],
+  featureMap: import("./types.js").FeatureMap,
+  targetPrefix: string,
+  noFull: boolean,
+): { buckets: string[]; labels: string[]; fullRunNeeded?: string; fallbackReason?: string } {
+  if (noFull) return selectFeaturesWithoutFull(files, featureMap, targetPrefix);
+  const picked = selectFeaturesForChanges(files, featureMap, targetPrefix);
+  return {
+    buckets: picked.buckets,
+    labels: picked.labels,
+    fallbackReason: picked.full ? (picked.reason ?? FALLBACK_REASONS.unmapped) : undefined,
   };
 }
 

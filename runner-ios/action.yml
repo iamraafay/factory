@@ -30,6 +30,10 @@ inputs:
     description: Run only hidden scenarios for features changed since base (falls back to full)
     required: false
     default: "false"
+  no-full:
+    description: With changed-only, never fall back to full; run the core scenarios and report that a full run is needed
+    required: false
+    default: "false"
   full:
     description: Run every hidden scenario (wins over changed-only)
     required: false
@@ -74,6 +78,9 @@ runs:
         fi
         if [ "${{ inputs.changed-only }}" = "true" ]; then
           ARGS+=(--changed-only)
+          if [ "${{ inputs.no-full }}" = "true" ]; then
+            ARGS+=(--no-full)
+          fi
           if [ -n "${{ inputs.base }}" ]; then
             ARGS+=(--base-ref "${{ inputs.base }}")
           elif [ -n "${{ github.base_ref }}" ]; then
