@@ -19,12 +19,12 @@ flowchart LR
 ```
 
 1. **Intake & Spec** — a raw idea becomes a tight, agent-ready brief. See [skills/factory/playbooks/spec.md](skills/factory/playbooks/spec.md).
-2. **Isolated Cloud Workers** — each task runs in its own VM or worktree so runs never collide. The coordinator owns the plan, not the code.
+2. **Isolated Cloud Workers** — each task runs in its own VM or worktree so runs never collide. Builder, QA and Product each run on their own dedicated machine. For iOS, that is their own cloud Mac. Roles never share a machine or a simulator. Hidden tests live only on the QA machine. The coordinator owns the plan, not the code.
 3. **Verification Gate** — tests, CI, holdout scenarios, and live checks must pass before human review. See [skills/factory/playbooks/verify.md](skills/factory/playbooks/verify.md).
 4. **Shift-Left** — every correction to an agent is encoded as a type, lint, CI check, or verification skill. See [skills/factory/playbooks/shift-left.md](skills/factory/playbooks/shift-left.md).
 5. **Ship Log & Demo** — merged, verified work becomes a dated entry and an X-ready demo. See [skills/factory/playbooks/ship-log.md](skills/factory/playbooks/ship-log.md).
 
-Three separate agents run the loop: Product, QA and Builder. Who hands what to whom, and where the owner approves, is in [skills/factory/flow.md](skills/factory/flow.md).
+Three separate agents run the loop: Product, QA and Builder, each on its own machine. Who hands what to whom, and where the owner approves, is in [skills/factory/flow.md](skills/factory/flow.md). During development QA tests thoroughly on one primary simulator and stops the round on the first failing test case. After the merge it sweeps the full device matrix and raises device-specific bugs as follow-ups.
 
 Rule zero: fix the loop before you automate it. Autonomous triggers come only after the loop has verified its own output on 1–2 real projects.
 
@@ -33,7 +33,7 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 The factory comes as an agent skill, for any kind of software and any coding agent that supports skills. In your project, run:
 
 ```bash
-npx skills add iamraafay/factory@v0.5.0
+npx skills add iamraafay/factory@v0.6.0
 ```
 
 Commit the files it adds, then tell your agent: "Use the factory for this story." Agents without skill support can read the same files, starting with `SKILL.md`.
@@ -52,7 +52,8 @@ Commit the files it adds, then tell your agent: "Use the factory for this story.
 │   ├── 000-factory-v0.md     # the factory itself
 │   ├── 001-holdout-verify-runner.md        # holdout acceptance gate for agent PRs
 │   ├── 002-holdout-verify-runner-swift.md  # Swift & iOS Simulator holdout gate
-│   └── 003-selective-holdouts-and-sealed-launch.md  # selective holdout runs + DEBUG sealed launch states
+│   ├── 003-selective-holdouts-and-sealed-launch.md  # selective holdout runs + DEBUG sealed launch states
+│   └── 004-faster-qa-rounds-and-process-trials.md  # Trial: faster QA rounds, and a gate on new factory rules
 ├── runner/                   # Holdout Verify Runner CLI + GitHub Action (HTTP/CLI)
 ├── runner-ios/               # Holdout Verify Runner for Swift & iOS Simulator (XCUITest)
 ├── docs/
@@ -107,6 +108,7 @@ pass/fail results. Full steps: [docs/holdout-secrets.md](docs/holdout-secrets.md
 | 001 | [holdout-verify-runner](ideas/001-holdout-verify-runner.md) | Building | CLI + GitHub Action: hidden black-box acceptance scenarios agents can't read or game. The quality gate for every other project |
 | 002 | [holdout-verify-runner-swift](ideas/002-holdout-verify-runner-swift.md) | Released (v0.1) | Swift & iOS adaptation: encrypted external XCUITest holdouts running black-box on macOS Simulator CI (`runner-ios/`) |
 | 003 | [selective-holdouts-and-sealed-launch](ideas/003-selective-holdouts-and-sealed-launch.md) | Released (v0.3.0) | Faster iOS iteration: `featureMap` runs only the hidden Simulator scenarios a change touches, and DEBUG-only `sealedLaunchStates` jump black-box UI tests straight to states like game-over |
+| 004 | [faster-qa-rounds-and-process-trials](ideas/004-faster-qa-rounds-and-process-trials.md) | Trial | First Trial: dedicated machines, two QA phases, stop at the first failure, parallel simulators, scoped re-checks. Measure: a QA round from about 3 hours to under 1 hour. New factory rules start as Trial |
 | — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Released | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
 
 Have an idea? Open an issue with the **New Idea** form.

@@ -4,11 +4,13 @@ Build exactly what the locked story says.
 
 The Builder starts only when the owner says go. This role is new, so expect this file to change.
 
+The Builder works on its own dedicated machine. For an iPhone or iPad app, that is its own cloud Mac. It never shares that machine or a simulator with QA or Product. Hidden tests live only on the QA machine.
+
 ## Gets
 
 - The locked requirements and story, with criteria and the approved prototype.
 - The product's code, and the instructions in its repo.
-- After a failed check: what is wrong, by criterion.
+- After a failed check: what is wrong, by criterion. On the first failing test case, QA stops the round and hands that failure back, so the Builder can get back to building.
 
 ## Never gets
 
@@ -29,7 +31,7 @@ The Builder starts only when the owner says go. This role is new, so expect this
 4. **Leave the locked docs alone.** If a criterion can't be met as written, say why.
 5. **Write normal tests for your work and run the existing ones.** They are useful, but they don't count as verification.
 6. **Hand over a build** that QA and Product can run, with its commit.
-7. **Fix what comes back**, then hand over a new build. **Agreed:** a story gets three build rounds, then it goes back to the owner.
+7. **Fix what comes back**, then hand over a new build. QA stops the round on the first failing test case, so start on that failure as soon as it arrives. **Agreed:** a story gets three build rounds, then it goes back to the owner.
 8. **Make every build identifiable**, so that no two builds look the same. Its commit is enough, unless the project also uses version or build numbers. Then raise the number for every build.
 
 ## Hands over

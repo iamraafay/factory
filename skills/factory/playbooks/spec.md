@@ -28,14 +28,26 @@ A one-line pitch from an issue, a voice note, or a message. Messy is fine.
 
 - [Product](../roles/product.md) writes the brief, the coordinator owns the plan, and the [Builder](../roles/builder.md) owns the code.
 - One spec per worker. Split big specs into slices that can run in parallel without touching the same files.
-- Give each worker only what it needs. Keep holdout scenarios out of its context.
+- Give each worker only what it needs. Keep holdout scenarios out of its context. Each role runs on its own machine. Hidden tests live only on the QA machine.
 - Prefer a short brief with sharp checks over a long brief with vague goals.
 
 ## Status flow
 
 `idea` → `drafting` → `needs approval` → `locked` → `building` → `testing` → `merged` → `released`, or `parked` or `dropped`, with a reason in the file.
 
-The tracker uses the same ones. [Statuses](../flow.md#statuses) says what each one means. The coordinator changes both together.
+The tracker uses the same ones. [Statuses](../flow.md#statuses) says what each one means. The coordinator changes both together. A factory rule or process change uses `Trial`, then `Adopted` or `dropped`. See [changing the factory](#changing-the-factory).
+
+## Changing the factory
+
+A change to a factory rule or to this process is itself an idea. Write it with this playbook and [templates/idea.md](../templates/idea.md). Don't add a rule on the fly from a chat or a single run.
+
+1. **State the problem it fixes,** and **the measure that should improve.** For example: a QA round goes from about 3 hours to under 1 hour. A process idea without both isn't ready.
+2. **Start it as Trial** for the next 1 to 2 stories. Record Trial in the spec and the tracker. Agents follow a Trial rule during those stories.
+3. **Adopt it only if the measure actually improved.** Otherwise drop it, with a note saying why. Record Adopted or dropped in the spec, the tracker and Decisions.
+4. **At most 1 to 2 process changes per story,** so the process isn't rewritten mid-build. If a story is already `building` or `testing`, wait until that story is done, unless the owner says otherwise.
+5. **Once a month, prune.** Review all rules, merge overlapping ones, and remove any that weren't followed or didn't help. Record what was merged or removed, and why.
+
+The first Trial is the [faster QA rounds](../flow.md#first-trial-faster-qa-rounds): dedicated machines, the two QA phases, stopping at the first failure, parallel simulators, and scoped re-checks. Measure: a QA round goes from about 3 hours to under 1 hour.
 
 ## Anti-patterns
 
@@ -43,3 +55,4 @@ The tracker uses the same ones. [Statuses](../flow.md#statuses) says what each o
 - "Make it good" as a requirement.
 - Starting to build while the demo is undefined.
 - Letting one idea grow into three. Open new issues instead.
+- Adding a factory rule without a problem, a measure, and a Trial.

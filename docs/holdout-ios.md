@@ -4,7 +4,7 @@ This guide explains how to author, pack, and run hidden black-box XCUITest holdo
 
 ## Isolation model
 
-- **Outside the app repo:** Hidden XCUITest files live in a private directory on your machine (for example `~/holdout-scenarios/ios/`, mode `0700`), never committed to git.
+- **Outside the app repo:** Hidden XCUITest files live only on the QA machine, in a private directory (for example `~/holdout-scenarios/ios/`, mode `0700`), never committed to git. Builder, QA and Product each run on their own machine and never share a simulator.
 - **Outside `$GITHUB_WORKSPACE` in CI:** At runtime on `macos-latest`, `runner-ios` decodes `HOLDOUT_IOS_SCENARIOS_B64` into a private `0700` temp directory strictly outside the repository checkout.
 - **No `@testable import`:** The standalone XCUITest project builds without linking the app target and launches the PR's built `.app` strictly via `XCUIApplication(bundleIdentifier:)`.
 - **Public accessibility-ID contract:** The app repo declares stable `accessibilityIdentifier` keys in `holdout.config.yml`. Agents see the contract, never the hidden test flows.
@@ -55,7 +55,7 @@ The same runner works on your Mac with no GitHub environment variables. Local mo
 One-time setup:
 
 ```bash
-git clone --branch v0.5.0 https://github.com/iamraafay/factory.git ~/factory
+git clone --branch v0.6.0 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner-ios
 ```
 

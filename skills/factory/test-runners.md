@@ -13,11 +13,11 @@ The runners are in the [factory repository](https://github.com/iamraafay/factory
 ## With GitHub Actions
 
 1. Add `holdout.config.yml` to the project. It says how to start the product, and contains no tests.
-2. QA stores the hidden tests as an encrypted Actions secret. The Builder never sees it.
+2. QA stores the hidden tests as an encrypted Actions secret. They live only on the QA machine. The Builder never sees them.
 3. Add a workflow that checks out the project with `fetch-depth: 0`, installs Node and the project's own dependencies, then runs:
 
 ```yaml
-- uses: iamraafay/factory/runner@v0.5.0
+- uses: iamraafay/factory/runner@v0.6.0
   with:
     target: .
     scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
@@ -29,7 +29,7 @@ Browser tests also need this step before it:
 - run: npx --yes playwright@1.66.1 install --with-deps chromium
 ```
 
-For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.5.0` on a macOS machine, with the secret `HOLDOUT_IOS_SCENARIOS_B64`.
+For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.6.0` on QA's own Mac, with the secret `HOLDOUT_IOS_SCENARIOS_B64`. Roles never share that machine or a simulator.
 
 Always name a version, never `main`, so the checks change only when the project chooses to update.
 
@@ -38,7 +38,7 @@ Always name a version, never `main`, so the checks change only when the project 
 Check out the factory at the same version, outside the project, and run the command:
 
 ```bash
-git clone --depth 1 --branch v0.5.0 https://github.com/iamraafay/factory.git ~/factory
+git clone --depth 1 --branch v0.6.0 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner
 npm run build --prefix ~/factory/runner
 node ~/factory/runner/dist/cli.js run --target . --scenarios ~/holdout-scenarios
@@ -84,6 +84,6 @@ git push --quiet --force origin "$commit:refs/tags/last-full-run"
 
 ## Full guides
 
-- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.5.0/runner/README.md)
-- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.5.0/docs/holdout-secrets.md)
-- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.5.0/docs/holdout-ios.md)
+- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.6.0/runner/README.md)
+- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.6.0/docs/holdout-secrets.md)
+- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.6.0/docs/holdout-ios.md)

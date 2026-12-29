@@ -3,12 +3,12 @@ name: factory
 description: Take a software change from idea to verified build with three separate agents, Product, QA and Builder, and the owner's approval at set points. Use when asked to use the factory, to plan, build or verify a story with it, to act as one of its roles, or to set it up in a project.
 license: MIT
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Factory
 
-Three separate agents take a change from idea to verified build, and the owner approves at set points. It works for any kind of software, in any language, with any coding agent.
+Three separate agents take a change from idea to verified build, and the owner approves at set points. Each role runs on its own dedicated machine. For an iPhone or iPad app, that is its own cloud Mac. It works for any kind of software, in any language, with any coding agent.
 
 ## Which file to read
 
@@ -21,7 +21,7 @@ Three separate agents take a change from idea to verified build, and the owner a
 
 Read a playbook when you reach its stage:
 
-- [playbooks/spec.md](playbooks/spec.md): turn an idea into a brief, using [templates/idea.md](templates/idea.md)
+- [playbooks/spec.md](playbooks/spec.md): turn an idea into a brief, using [templates/idea.md](templates/idea.md). A factory rule or process change uses the same playbook: see [changing the factory](playbooks/spec.md#changing-the-factory)
 - [playbooks/verify.md](playbooks/verify.md): the checks before a merge
 - [playbooks/shift-left.md](playbooks/shift-left.md): turn a correction into a check
 - [playbooks/ship-log.md](playbooks/ship-log.md): record what shipped, if the project keeps a ship log
@@ -30,10 +30,10 @@ Read a playbook when you reach its stage:
 
 1. Read the project's own agent instructions, its [factory settings](#project-settings) and its [tracker](flow.md#the-tracker). The project's instructions win where they differ from these files.
 2. Follow the steps in [flow.md](flow.md). Stop wherever it asks for the owner's approval.
-3. Start a separate agent for each role. Give it its role file and only what that file says it gets. If your tool can't start other agents, ask the owner to open a new session for each role.
-4. Never give the Builder the hidden tests, or tell it how a problem was found.
+3. Start a separate agent for each role, each on its own dedicated machine. For an iPhone or iPad app, each gets its own cloud Mac. Roles never share a machine or a simulator. Give it its role file and only what that file says it gets. If your tool can't start other agents, ask the owner to open a new session for each role, on that role's machine.
+4. Never give the Builder the hidden tests, or tell it how a problem was found. Hidden tests live only on the QA machine.
 
-"The owner" is whoever decides for this project. In these files, "Agreed" and "Proposed" record what the factory's maintainer has settled. Follow both, unless this project's owner says otherwise.
+"The owner" is whoever decides for this project. In these files, "Agreed" and "Proposed" record what the factory's maintainer has settled. Follow both, unless this project's owner says otherwise. A new rule starts as **Trial**. See [changing the factory](playbooks/spec.md#changing-the-factory).
 
 ## Project settings
 
@@ -45,10 +45,12 @@ A project can change these defaults in its agent instructions file, such as `AGE
 | Where specs go | `ideas/` |
 | Tracker | `TRACKER.md` in the specs folder. See [the tracker](flow.md#the-tracker) |
 | Supported devices | Universal: every kind of device the build can run on. QA asks if nothing says. See [supported devices](roles/qa.md#supported-devices) |
+| Primary device | One typical device or simulator. During development QA tests thoroughly on this one only. See [two phases](roles/qa.md#two-phases) |
+| Role machines | Builder, QA and Product each have their own. For iOS, each has its own cloud Mac. Roles never share a machine or a simulator |
 | How to build, test and run it | What the project's README or agent instructions say |
 | How a build is identified | Commit and date. Add a version or build number if the project has one |
 | Where QA results go | One page or file the owner can open, with no hidden tests in it |
-| Where hidden tests are kept | A private place outside the repository. Ask the owner |
+| Where hidden tests are kept | Only on the QA machine, in a private place outside the repository. Ask the owner |
 | Nightly full run | Once 300 lines have changed since the last one that passed. Off until the project [schedules it](test-runners.md#every-night). See [the nightly full run](flow.md#the-nightly-full-run) |
 | Automatic hidden tests | Off. See [test-runners.md](test-runners.md) |
 | Ship log | Off |
@@ -56,7 +58,7 @@ A project can change these defaults in its agent instructions file, such as `AGE
 
 ## Setting it up in a project
 
-1. Ask the owner for any setting you can't find out yourself, including which devices the product supports. Add the ones that differ to the project's agent instructions.
+1. Ask the owner for any setting you can't find out yourself, including which devices the product supports, which primary device QA should use during development, and which machine each role runs on. Add the ones that differ to the project's agent instructions.
 2. Create the tracker from [templates/tracker.md](templates/tracker.md). If the project already has specs or a list of ideas, [bring them in](#adding-a-tracker-to-a-project-that-already-has-specs).
 3. Offer a [test runner](test-runners.md) only if one fits the project. The factory works without one.
 4. If the project has scripted tests, offer to schedule the [nightly full run](test-runners.md#every-night). Until it's scheduled, tell the owner that nothing catches what a pull request's own tests miss.
