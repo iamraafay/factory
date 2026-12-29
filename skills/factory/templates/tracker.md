@@ -6,7 +6,7 @@ Never put hidden tests here, or hints about them, because the Builder may read t
 
 **Statuses:** `idea` → `drafting` → `needs approval` → `locked` → `building` → `testing` → `merged` → `released`, or `parked` or `dropped`, with a reason.
 
-A factory rule or process change uses `Trial` for the next 1 to 2 stories, then `Adopted` if its measure improved, or `dropped` with a note saying why. See [changing the factory](../playbooks/spec.md#changing-the-factory).
+A factory rule or process change uses `Trial` for the next 1 to 2 stories, then `Adopted` if its measure improved, or `dropped` with a note saying why. A hygiene rule the owner requires is recorded as `Adopted`, with the reason `owner requirement`. See [changing the factory](../playbooks/spec.md#changing-the-factory). When you commit the tracker, follow [commit attribution](../flow.md#commit-attribution).
 
 ## Waiting for the owner
 

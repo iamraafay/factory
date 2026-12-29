@@ -3,7 +3,7 @@ name: factory
 description: Take a software change from idea to verified build with three separate agents, Product, QA and Builder, and the owner's approval at set points. Use when asked to use the factory, to plan, build or verify a story with it, to act as one of its roles, or to set it up in a project.
 license: MIT
 metadata:
-  version: "0.6.0"
+  version: "0.6.1"
 ---
 
 # Factory
@@ -33,7 +33,7 @@ Read a playbook when you reach its stage:
 3. Start a separate agent for each role, each on its own dedicated machine. For an iPhone or iPad app, each gets its own cloud Mac. Roles never share a machine or a simulator. Give it its role file and only what that file says it gets. If your tool can't start other agents, ask the owner to open a new session for each role, on that role's machine.
 4. Never give the Builder the hidden tests, or tell it how a problem was found. Hidden tests live only on the QA machine.
 
-"The owner" is whoever decides for this project. In these files, "Agreed" and "Proposed" record what the factory's maintainer has settled. Follow both, unless this project's owner says otherwise. A new rule starts as **Trial**. See [changing the factory](playbooks/spec.md#changing-the-factory).
+"The owner" is whoever decides for this project. In these files, "Agreed" and "Proposed" record what the factory's maintainer has settled. Follow both, unless this project's owner says otherwise. A new rule starts as **Trial**. A hygiene rule the owner requires is recorded as **Adopted**, with the reason `owner requirement`. See [changing the factory](playbooks/spec.md#changing-the-factory). Every commit, merge, tag, and pull request follows [commit attribution](flow.md#commit-attribution).
 
 ## Project settings
 
@@ -42,6 +42,7 @@ A project can change these defaults in its agent instructions file, such as `AGE
 | Setting | Default |
 |---|---|
 | Main branch | The repository's default branch |
+| Commit identity | The project owner's name and email. Every commit, merge commit, and tag uses them. Ask the owner if nothing says. See [commit attribution](flow.md#commit-attribution) |
 | Where specs go | `ideas/` |
 | Tracker | `TRACKER.md` in the specs folder. See [the tracker](flow.md#the-tracker) |
 | Supported devices | Universal: every kind of device the build can run on. QA asks if nothing says. See [supported devices](roles/qa.md#supported-devices) |
@@ -58,7 +59,7 @@ A project can change these defaults in its agent instructions file, such as `AGE
 
 ## Setting it up in a project
 
-1. Ask the owner for any setting you can't find out yourself, including which devices the product supports, which primary device QA should use during development, and which machine each role runs on. Add the ones that differ to the project's agent instructions.
+1. Ask the owner for any setting you can't find out yourself, including which devices the product supports, which primary device QA should use during development, which machine each role runs on, and the name and email to use on every commit, merge commit, and tag. Add the ones that differ to the project's agent instructions.
 2. Create the tracker from [templates/tracker.md](templates/tracker.md). If the project already has specs or a list of ideas, [bring them in](#adding-a-tracker-to-a-project-that-already-has-specs).
 3. Offer a [test runner](test-runners.md) only if one fits the project. The factory works without one.
 4. If the project has scripted tests, offer to schedule the [nightly full run](test-runners.md#every-night). Until it's scheduled, tell the owner that nothing catches what a pull request's own tests miss.

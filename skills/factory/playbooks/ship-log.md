@@ -55,3 +55,4 @@ One file per day: `shiplog/YYYY-MM-DD.md`. Append to it if the day already has o
 - Report failures too: a gate catching a bug is a good demo.
 - One entry per day, even if short. Consistency is the point.
 - Never name private repos or include credentials; check before committing.
+- When you commit a ship log entry, follow [commit attribution](../flow.md#commit-attribution).

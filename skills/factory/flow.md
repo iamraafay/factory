@@ -50,9 +50,9 @@ flowchart TD
 | 3 | Reviewers | Blockers, with suggested wording | Product, until none are open. Then the story locks |
 | 4 | QA | Results of its hidden tests on the previous build | Results page |
 | 5 | Owner | The go to build | Builder, with the locked docs only |
-| 6 | Builder | A branch and a build | QA and Product, each on its own machine |
+| 6 | Builder | A branch and a build. Commits follow [commit attribution](#commit-attribution) | QA and Product, each on its own machine |
 | 7 | QA and Product | Two separate verdicts. QA tests thoroughly on the primary simulator. On the first failing test case, QA stops the round and hands the failure back | Owner if both say yes. Builder if either says no, up to the round limit |
-| 8 | Owner | Approval of the result | Merge |
+| 8 | Owner | Approval of the result. The coordinator checks the branch against [commit attribution](#commit-attribution) before this handoff | Merge |
 | 9 | QA | Full device matrix on the merged build | Follow-ups for device-specific bugs. The owner decides what ships |
 
 ## The tracker
@@ -66,7 +66,7 @@ The coordinator:
 3. **Updates the status at every step,** in the tracker and the spec together. The status line isn't part of a spec's locked wording.
 4. **Keeps "Waiting for the owner" current.** Everything on the list of [approvals](#where-the-owners-approval-is-needed) goes there while it's open, and so does any question only the owner can answer.
 
-During a story, only the coordinator edits the tracker, so agents working at the same time don't overwrite each other. Other agents report what should change. Keep it up to date on the main branch, following the project's rules for changing that branch, and leave it out of story branches.
+During a story, only the coordinator edits the tracker, so agents working at the same time don't overwrite each other. Other agents report what should change. Keep it up to date on the main branch, following the project's rules for changing that branch, and leave it out of story branches. When the coordinator commits the tracker, follow [commit attribution](#commit-attribution).
 
 The Builder may be able to open the tracker. Never put in hidden tests or hints about them, what was said in the story debate, or how a problem was found.
 
@@ -132,7 +132,7 @@ As soon as a fix for a crash or blocking bug is ready, the coordinator:
 
 1. **Tells every agent to stop using the broken build,** and which build or commit has the fix. It doesn't tell the Builder how the problem was found.
 2. **Removes the broken build** from simulators, from test devices the agents manage, and from temp folders. It keeps the recorded results, because QA compares with those. It leaves the owner's own devices alone.
-3. **Gets the fix into every active story branch,** and tells QA and Product it's there, so they don't take it for an unexplained change. Merging to the main branch still needs the owner's approval.
+3. **Gets the fix into every active story branch,** and tells QA and Product it's there, so they don't take it for an unexplained change. Any merge commit follows [commit attribution](#commit-attribution). Merging to the main branch still needs the owner's approval.
 
 A previous build that works and only lacks the new change isn't broken. QA still runs its tests on it before the build starts.
 
@@ -142,7 +142,7 @@ A previous build that works and only lacks the new change isn't broken. QA still
 2. **Any change to what the owner approved**, before or after the lock.
 3. **Any change to a locked criterion**, whoever asks for it.
 4. **Starting the Builder.** A locked story is not a go.
-5. **The result.** Nothing merges without it.
+5. **The result.** Nothing merges without it. Before this handoff, the coordinator checks the branch against [commit attribution](#commit-attribution).
 6. **What happens after three failed rounds** with the Builder, or (proposed) in the story debate.
 
 ## First Trial: faster QA rounds
@@ -185,6 +185,18 @@ The coordinator starts each role on its machine. It never copies hidden tests on
 3. **The Builder hears what is wrong, not how it was tested.** "The 1 is hard to see on dark tiles" is fine. The check that found it is not.
 4. **Three build rounds per story.** A round is one build judged by QA and Product. If the third is still a no, the story goes back to the owner, who decides whether to change it, allow more rounds or stop. Every "what is wrong" message tells the Builder a little more about the hidden tests, so with enough rounds it could build to pass them.
 5. **The owner decides what ships.** Device-specific bugs found after the merge are follow-ups, unless the owner says otherwise.
+6. **Commit attribution.** Every commit, merge, tag, and pull request follows [commit attribution](#commit-attribution).
+
+## Commit attribution
+
+**Adopted.** Hygiene rule, owner requirement. Every role follows this when it commits, merges, tags, or opens a pull request. The Builder does it on every build. The same rule is in [builder.md](roles/builder.md#commit-attribution), because the Builder reads only that file.
+
+1. **Author and commit as the project owner.** Every commit, merge commit, and tag is authored and committed solely as the project owner. The name and email are configured per project, in its agent instructions. For this factory's owner, that is `Mohammad Abdurraafay <mohdabdurraafay@yahoo.com>`.
+2. **No `Co-authored-by` trailers,** ever.
+3. **No AI or tool names** (Cursor, Claude, Grok, Codex, and so on) in branch names, commit messages, pull request titles, or pull request bodies. No "Generated by" lines, and no "Open in Cursor" or "Open in Web" badges or agent comments in pull request bodies.
+4. **Rewrite before handoff.** Before a story is handed to the owner to merge, check the branch. If any commit breaks this rule, rewrite it under the owner before the handoff.
+
+Product and QA follow this whenever they commit. The coordinator follows it for tracker commits, merge commits, tags, and pull requests, and checks the branch before handing a story to the owner to merge.
 
 ## Who sees what
 
@@ -218,7 +230,7 @@ QA and Product note any of these with their verdict, so there is evidence to dec
 
 ## Changing the factory
 
-A new rule or process change goes through the [Ideas and spec process](playbooks/spec.md#changing-the-factory). It states the problem it fixes and the measure that should improve. It starts as **Trial** for the next 1 to 2 stories. It becomes **Adopted** only if the measure actually improved. Otherwise it is dropped, with a note saying why.
+A new rule or process change goes through the [Ideas and spec process](playbooks/spec.md#changing-the-factory). It states the problem it fixes and the measure that should improve. It starts as **Trial** for the next 1 to 2 stories. It becomes **Adopted** only if the measure actually improved. Otherwise it is dropped, with a note saying why. A hygiene rule the owner requires is recorded as **Adopted**, with the reason `owner requirement`.
 
 At most 1 to 2 process changes per story, so the process isn't rewritten mid-build.
 

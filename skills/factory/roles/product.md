@@ -33,6 +33,8 @@ If a change to the product's rules comes up, treat it as its own story, and show
 
 Tell the coordinator about every idea you split out of the story, so it goes in the tracker. Don't edit the tracker yourself.
 
+If you commit specs, prototypes, or locked docs, follow [commit attribution](../flow.md#commit-attribution).
+
 ## After the lock
 
 - Change a locked doc only with wording the owner has approved, then lock it again.
