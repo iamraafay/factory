@@ -17,7 +17,7 @@ The runners are in the [factory repository](https://github.com/iamraafay/factory
 3. Add a workflow that checks out the project with `fetch-depth: 0`, installs Node and the project's own dependencies, then runs:
 
 ```yaml
-- uses: iamraafay/factory/runner@v0.6.0
+- uses: iamraafay/factory/runner@v0.6.1
   with:
     target: .
     scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
@@ -29,7 +29,7 @@ Browser tests also need this step before it:
 - run: npx --yes playwright@1.66.1 install --with-deps chromium
 ```
 
-For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.6.0` on QA's own Mac, with the secret `HOLDOUT_IOS_SCENARIOS_B64`. Roles never share that machine or a simulator.
+For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.6.1` on QA's own Mac, with the secret `HOLDOUT_IOS_SCENARIOS_B64`. Roles never share that machine or a simulator.
 
 Always name a version, never `main`, so the checks change only when the project chooses to update.
 
@@ -38,7 +38,7 @@ Always name a version, never `main`, so the checks change only when the project 
 Check out the factory at the same version, outside the project, and run the command:
 
 ```bash
-git clone --depth 1 --branch v0.6.0 https://github.com/iamraafay/factory.git ~/factory
+git clone --depth 1 --branch v0.6.1 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner
 npm run build --prefix ~/factory/runner
 node ~/factory/runner/dist/cli.js run --target . --scenarios ~/holdout-scenarios
@@ -77,13 +77,13 @@ git push --quiet --force origin "$commit:refs/tags/last-full-run"
 
 - **Run it in its own clone,** not in a folder someone is working in, because it checks out the main branch.
 - **Schedule it** with cron, launchd or a GitHub Actions `schedule`. In Actions, give the job `contents: write` so it can move the tag.
-- **The tag `last-full-run`** marks the last commit that passed. It moves only after a pass, so after a failed run the same changes still count the next night. The first night always runs, because there is no tag yet.
+- **The tag `last-full-run`** marks the last commit that passed. It moves only after a pass, so after a failed run the same changes still count the next night. The first night always runs, because there is no tag yet. The tag is authored as the project owner. See [commit attribution](flow.md#commit-attribution).
 - **Make sure a failure reaches someone.** The job exits with an error if a test fails or the check itself breaks.
 
 `full-run-due.sh --help` lists every option.
 
 ## Full guides
 
-- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.6.0/runner/README.md)
-- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.6.0/docs/holdout-secrets.md)
-- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.6.0/docs/holdout-ios.md)
+- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.6.1/runner/README.md)
+- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.6.1/docs/holdout-secrets.md)
+- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.6.1/docs/holdout-ios.md)

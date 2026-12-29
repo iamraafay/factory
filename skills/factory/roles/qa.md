@@ -89,7 +89,7 @@ Full passes are for a story's first build and the post-merge device sweep. After
 
 ## Results
 
-Each project has **one results page**. Update it after every run, newest first, and keep the earlier runs. Each run shows:
+Each project has **one results page**. Update it after every run, newest first, and keep the earlier runs. If you commit the results page or any other file, follow [commit attribution](../flow.md#commit-attribution). Each run shows:
 
 - the build tested and the build it was compared with: commit and date, and version if it has one
 - the devices it was tested on: the primary simulator during development, or the full matrix after the merge, and whether the owner chose them or the build was treated as universal

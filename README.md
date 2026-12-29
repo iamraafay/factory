@@ -33,7 +33,7 @@ Rule zero: fix the loop before you automate it. Autonomous triggers come only af
 The factory comes as an agent skill, for any kind of software and any coding agent that supports skills. In your project, run:
 
 ```bash
-npx skills add iamraafay/factory@v0.6.0
+npx skills add iamraafay/factory@v0.6.1
 ```
 
 Commit the files it adds, then tell your agent: "Use the factory for this story." Agents without skill support can read the same files, starting with `SKILL.md`.
@@ -109,6 +109,7 @@ pass/fail results. Full steps: [docs/holdout-secrets.md](docs/holdout-secrets.md
 | 002 | [holdout-verify-runner-swift](ideas/002-holdout-verify-runner-swift.md) | Released (v0.1) | Swift & iOS adaptation: encrypted external XCUITest holdouts running black-box on macOS Simulator CI (`runner-ios/`) |
 | 003 | [selective-holdouts-and-sealed-launch](ideas/003-selective-holdouts-and-sealed-launch.md) | Released (v0.3.0) | Faster iOS iteration: `featureMap` runs only the hidden Simulator scenarios a change touches, and DEBUG-only `sealedLaunchStates` jump black-box UI tests straight to states like game-over |
 | 004 | [faster-qa-rounds-and-process-trials](ideas/004-faster-qa-rounds-and-process-trials.md) | Trial | First Trial: dedicated machines, two QA phases, stop at the first failure, parallel simulators, scoped re-checks. Measure: a QA round from about 3 hours to under 1 hour. New factory rules start as Trial |
+| 005 | [commit-attribution](ideas/005-commit-attribution.md) | Adopted | Hygiene rule, owner requirement. Every commit, merge, tag, and pull request is attributed only to the project owner |
 | — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Released | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
 
 Have an idea? Open an issue with the **New Idea** form.
@@ -116,7 +117,7 @@ Have an idea? Open an issue with the **New Idea** form.
 ## Releasing a version
 
 1. Set the new number everywhere the release check looks. `npm run check-release` lists any place that was missed.
-2. Merge to `main`, then tag that commit `vX.Y.Z` and publish a GitHub release with what changed.
+2. Merge to `main`, then tag that commit `vX.Y.Z` and publish a GitHub release with what changed. The merge commit and the tag follow [commit attribution](skills/factory/flow.md#commit-attribution).
 
 ## Inspirations
 

@@ -40,7 +40,7 @@ Exact checks that must pass before merge. Holdout scenarios stay out of the work
 
 ## Process trial
 
-Fill this in only for a factory rule or process change. See [changing the factory](../playbooks/spec.md#changing-the-factory).
+Fill this in only for a factory rule or process change. See [changing the factory](../playbooks/spec.md#changing-the-factory). A hygiene rule the owner requires is Adopted with the reason `owner requirement`, and skips Trial.
 
 - Problem the rule fixes:
 - Measure that should improve:

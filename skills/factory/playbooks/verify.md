@@ -15,11 +15,11 @@ Layers 3 and 4 cover [what the change could affect](../roles/qa.md#which-tests-t
 
 1. [QA](../roles/qa.md) writes scenarios from the locked criteria, before the build starts. Each is one observable behavior.
 2. Store them only on the QA machine, where the worker can't see them in its run (a separate folder, CI-only job, or a private location). The result is visible to everyone; the content isn't.
-3. The worker opens a PR, or hands over its branch if the project doesn't use them. CI runs layers 1–3. Without CI, run each with the command in the spec.
+3. The worker opens a PR, or hands over its branch if the project doesn't use them. The branch, commits, and pull request follow [commit attribution](../flow.md#commit-attribution). CI runs layers 1–3. Without CI, run each with the command in the spec.
 4. A verifier (agent or CI job) runs layer 4 and attaches proof to the PR. During development it tests thoroughly on the primary simulator. QA runs on its own machine, and can run independent cases on several simulators at once.
 5. On the first failing test case, QA stops the round right away and hands the failure back to the worker, so the worker can get back to building. It doesn't keep running the remaining cases. The report is safe to share, with no hidden test details. Humans are not pulled in yet.
-6. On pass the PR is marked ready, with proof, for human review.
-7. Reviewer approves, merges, and the result goes to the [ship log](ship-log.md) if the project keeps one.
+6. On pass the PR is marked ready, with proof, for human review. The pull request title and body follow [commit attribution](../flow.md#commit-attribution).
+7. Before the story is handed to the owner to merge, check the branch against [commit attribution](../flow.md#commit-attribution). If any commit breaks the rule, rewrite it under the owner. Then the reviewer approves, merges, and the result goes to the [ship log](ship-log.md) if the project keeps one. The merge commit follows the same rule.
 8. After the merge, QA verifies across the full [device matrix](../roles/qa.md#supported-devices). Device-specific bugs from that sweep are acceptable as follow-ups. The owner decides what ships.
 
 ## Rules
