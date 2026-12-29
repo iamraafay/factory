@@ -6,6 +6,8 @@ Never put hidden tests here, or hints about them, because the Builder may read t
 
 **Statuses:** `idea` → `drafting` → `needs approval` → `locked` → `building` → `testing` → `merged` → `released`, or `parked` or `dropped`, with a reason.
 
+A factory rule or process change uses `Trial` for the next 1 to 2 stories, then `Adopted` if its measure improved, or `dropped` with a note saying why. See [changing the factory](../playbooks/spec.md#changing-the-factory).
+
 ## Waiting for the owner
 
 Approvals and decisions only the owner can make. Remove a line once it's settled, and record the decision below.
@@ -27,9 +29,16 @@ One line each, before there's a spec. Move a line to Stories when its spec is st
 | Idea | Status | Why | Added |
 |---|---|---|---|
 
+## Process trials
+
+At most 1 to 2 process changes per story. A Trial lasts 1 to 2 stories.
+
+| Rule | Problem | Measure | Trial stories | Status |
+|---|---|---|---|---|
+
 ## Decisions
 
-Newest first. Include ideas that were turned down, and why.
+Newest first. Include ideas that were turned down, and why. Include process rules that were dropped, and why.
 
 | Date | Decision | Why |
 |---|---|---|

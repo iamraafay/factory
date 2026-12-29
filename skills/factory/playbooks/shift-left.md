@@ -10,7 +10,7 @@ Pick the earliest, most automatic option that works.
 2. **Lint rule** — the error message names the fix, so the agent can self-correct.
 3. **Test or CI check** — a failing case that reproduces the mistake.
 4. **Verification skill / script** — a reusable check the verifier runs.
-5. **Instruction in a skill or brief** — last resort. Prose is the weakest guard.
+5. **Instruction in a skill or brief** — last resort. Prose is the weakest guard. A new factory rule still goes through [changing the factory](spec.md#changing-the-factory): problem, measure, and a Trial.
 
 ## Steps
 

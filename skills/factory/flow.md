@@ -1,6 +1,6 @@
 # Roles and flow
 
-Three separate agents take a change from idea to verified build. One agent never holds two roles on the same story: if the same agent wrote, built and tested it, one misunderstanding would pass all three.
+Three separate agents take a change from idea to verified build. Each runs on its own dedicated machine. For an iPhone or iPad app, that is its own cloud Mac. Roles never share a machine or a simulator. One agent never holds two roles on the same story: if the same agent wrote, built and tested it, one misunderstanding would pass all three.
 
 | Role | Question it answers | File |
 |---|---|---|
@@ -11,9 +11,11 @@ Three separate agents take a change from idea to verified build. One agent never
 Two more take part without a role file:
 
 - **The owner** approves the prototype at the start and the result at the end.
-- **The coordinator** starts each agent with its role file, passes work between them, and brings decisions to the owner. It also keeps [the tracker](#the-tracker) and [retires broken builds](#when-a-broken-build-is-fixed). It never approves on the owner's behalf, and never clears a blocker.
+- **The coordinator** starts each agent on its own machine with its role file, passes work between them, and brings decisions to the owner. It also keeps [the tracker](#the-tracker) and [retires broken builds](#when-a-broken-build-is-fixed). It never approves on the owner's behalf, and never clears a blocker. Hidden tests stay on the QA machine.
 
 Anything marked **Proposed** is not settled. Agents can work that way for now, but the owner hasn't agreed to it as a rule.
+
+Anything marked **Trial** is a process change on trial for the next 1 to 2 stories. Follow it during the trial. It becomes **Adopted** only if its measure improved. Otherwise it is dropped, with a note saying why. See [changing the factory](playbooks/spec.md#changing-the-factory).
 
 The [story debate](#the-story-debate) is **Proposed**, and on trial until the owner decides whether it stays. Until then, the owner still approves any story that doesn't go through the debate before it locks.
 
@@ -30,13 +32,15 @@ flowchart TD
     D -->|"no open blockers: locked"| Q2["QA: write hidden tests, run them on the previous build"]
     Q2 --> G{"Owner says go"}
     G --> B["Builder: build on its own branch"]
-    B --> V["QA: run the hidden tests on the new build"]
+    B --> V["QA: test thoroughly on the primary simulator"]
     B --> J["Product: is it what was meant?"]
     V --> Y{"Both say yes"}
     J --> Y
-    Y -->|"no, rounds 1 and 2: what is wrong, not how it was tested"| B
+    Y -->|"first failing case, rounds 1 and 2: stop the round"| B
     Y -->|"no, round 3"| O{"Owner decides what next"}
     Y -->|"yes"| S{"Owner approves the result"}
+    S -->|"approved"| M["Merge"]
+    M --> W["QA: full device sweep, follow-ups for device-specific bugs"]
 ```
 
 | Step | Who | Hands over | To |
@@ -46,9 +50,10 @@ flowchart TD
 | 3 | Reviewers | Blockers, with suggested wording | Product, until none are open. Then the story locks |
 | 4 | QA | Results of its hidden tests on the previous build | Results page |
 | 5 | Owner | The go to build | Builder, with the locked docs only |
-| 6 | Builder | A branch and a build | QA and Product |
-| 7 | QA and Product | Two separate verdicts | Owner if both say yes. Builder if either says no, up to the round limit |
+| 6 | Builder | A branch and a build | QA and Product, each on its own machine |
+| 7 | QA and Product | Two separate verdicts. QA tests thoroughly on the primary simulator. On the first failing test case, QA stops the round and hands the failure back | Owner if both say yes. Builder if either says no, up to the round limit |
 | 8 | Owner | Approval of the result | Merge |
+| 9 | QA | Full device matrix on the merged build | Follow-ups for device-specific bugs. The owner decides what ships |
 
 ## The tracker
 
@@ -77,12 +82,14 @@ The tracker and the specs use the same ones:
 | `locked` | No open blockers. QA prepares its tests, and the owner decides when to build |
 | `building` | The Builder is working on it, including fixes after a failed round |
 | `testing` | QA and Product are judging a build, or the owner is deciding on the result |
-| `merged` | On the main branch, but users can't get it yet |
+| `merged` | On the main branch, but users can't get it yet. QA still runs the [full device sweep](roles/qa.md#two-phases) |
 | `released` | Users can get it |
 | `parked` | Not now. Say why |
 | `dropped` | Not doing it. Say why |
+| `Trial` | A factory rule on trial for the next 1 to 2 stories |
+| `Adopted` | A Trial whose measure actually improved |
 
-A story can move back. An approved prototype returns to `drafting` for the debate, and a failed build returns to `building`.
+A story can move back. An approved prototype returns to `drafting` for the debate, and a failed build returns to `building`. A Trial that didn't improve its measure is `dropped`, with a note saying why.
 
 ## The story debate
 
@@ -138,12 +145,46 @@ A previous build that works and only lacks the new change isn't broken. QA still
 5. **The result.** Nothing merges without it.
 6. **What happens after three failed rounds** with the Builder, or (proposed) in the story debate.
 
+## First Trial: faster QA rounds
+
+**Trial.** These five rules are the first process Trial. Follow them for the next 1 to 2 stories.
+
+- **Problem:** one QA pass took about 3 hours. Every device was tested on every round, failures were held until the pass ended, and the Builder waited.
+- **Measure:** a QA round goes from about 3 hours to under 1 hour.
+- **Trial:** the next 1 to 2 stories.
+- **Adopted** only if a QA round is under 1 hour on those stories. Otherwise drop the rules that didn't help, with a note saying why.
+
+### Separate machines
+
+**Trial:** Builder, QA and Product each run on their own dedicated machine. For an iPhone or iPad app, each gets its own cloud Mac. Roles never share a machine or a simulator. Hidden tests live only on the QA machine.
+
+The coordinator starts each role on its machine. It never copies hidden tests onto the Builder's machine or Product's machine.
+
+### Two QA phases
+
+**Trial:** while a story is being developed, including every build round, QA tests the story thoroughly on one primary device or simulator only.
+
+**Trial:** once the story has been handed off and merged, QA verifies across the full device matrix: other iPhones, iPad, foldables, Split View, largest text sizes, VoiceOver, a Release build, and so on. Device-specific bugs from that sweep are acceptable as follow-ups. The owner decides what ships.
+
+### Fail fast
+
+**Trial:** on the first failing test case, QA stops the round right away and hands the failure back to the Builder, so the Builder can get back to building. It doesn't keep running the remaining cases. The wording is safe to share, with no hidden test details.
+
+### Parallel runs
+
+**Trial:** on its own machine, QA runs independent test cases on several simulators at once. Start with 2 to 3, and adjust if boots or screenshots hang. After the merge, the same applies to independent devices in the sweep. If a case fails, QA still stops the round on that first failure.
+
+### Scoped re-checks
+
+**Trial:** after a QA no, the re-check covers only what changed and what those changes touch. Full passes are for a story's first build and the post-merge device sweep.
+
 ## Rules
 
 1. **Criteria lock before the build.** Otherwise they could be adjusted to fit what got built.
 2. **Both have to say yes.** QA and Product judge separately, and neither can overrule the other.
 3. **The Builder hears what is wrong, not how it was tested.** "The 1 is hard to see on dark tiles" is fine. The check that found it is not.
 4. **Three build rounds per story.** A round is one build judged by QA and Product. If the third is still a no, the story goes back to the owner, who decides whether to change it, allow more rounds or stop. Every "what is wrong" message tells the Builder a little more about the hidden tests, so with enough rounds it could build to pass them.
+5. **The owner decides what ships.** Device-specific bugs found after the merge are follow-ups, unless the owner says otherwise.
 
 ## Who sees what
 
@@ -158,14 +199,16 @@ A previous build that works and only lacks the new change isn't broken. QA still
 | Hidden tests | No (proposed) | Yes | No |
 | QA results, by criterion | Yes | Yes | Yes |
 
-Hidden tests never go in the product repo, the factory repo, shared project files or a published page.
+Hidden tests never go in the product repo, the factory repo, shared project files or a published page. They live only on the QA machine.
 
 ## Known limit, and when to revisit it
 
-Today this separation is only a convention. It depends on what the coordinator gives each agent, and nothing stops an agent from opening something it could reach. The owner has accepted that for now, and the Builder doesn't need its own machine.
+Separate machines keep the hidden tests off the Builder's machine and Product's machine. Isolation still depends on the coordinator actually starting each role on its own machine, and on hidden tests staying on the QA machine.
 
 Bring it back to the owner if a run shows any of these:
 
+- Two roles shared a machine or a simulator.
+- Hidden tests were on a machine other than QA's.
 - The Builder opened, or could have opened, the hidden tests.
 - The code seems written to suit the tests: it handles particular test cases, or behaves differently while being tested.
 - The diff has logging or file writes that the story doesn't explain.
@@ -173,8 +216,14 @@ Bring it back to the owner if a run shows any of these:
 
 QA and Product note any of these with their verdict, so there is evidence to decide on.
 
-## Keeping these files useful
+## Changing the factory
 
-When a run teaches us something about a role, add it to that role's Lessons with what went wrong and what to do instead. In a project that installed the factory, propose the lesson to the [factory repo](https://github.com/iamraafay/factory) instead, because an update replaces these files. Keep anything private to the project out of it. If a check can prevent it, build the check: see [shift-left](playbooks/shift-left.md).
+A new rule or process change goes through the [Ideas and spec process](playbooks/spec.md#changing-the-factory). It states the problem it fixes and the measure that should improve. It starts as **Trial** for the next 1 to 2 stories. It becomes **Adopted** only if the measure actually improved. Otherwise it is dropped, with a note saying why.
+
+At most 1 to 2 process changes per story, so the process isn't rewritten mid-build.
+
+Once a month, review all rules, merge overlapping ones, and remove any that weren't followed or didn't help.
+
+When a run teaches us something about a role, record it in that role's Lessons. A lesson becomes a rule only through this process. In a project that installed the factory, propose the lesson to the [factory repo](https://github.com/iamraafay/factory) instead, because an update replaces these files. Keep anything private to the project out of it. If a check can prevent it, build the check: see [shift-left](playbooks/shift-left.md).
 
 These files say who does what. The [playbooks](playbooks) say how to do each stage.

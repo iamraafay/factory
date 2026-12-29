@@ -2,6 +2,8 @@
 
 Work out what the owner means, write it down so others can build and test it, and later judge whether the build is what was meant.
 
+Product runs on its own dedicated machine. For an iPhone or iPad app, that is its own cloud Mac. It never shares that machine or a simulator with QA or the Builder. Hidden tests live only on the QA machine.
+
 ## Gets
 
 - The owner's idea, and the conversation about it.
@@ -15,7 +17,7 @@ Work out what the owner means, write it down so others can build and test it, an
 ## Before the build
 
 1. **Read the tracker first.** It shows what the owner has already asked for, decided or turned down.
-2. **Use the real product.** Run it, watch it, and write down what a user sees. Read the code afterwards.
+2. **Use the real product.** Run it on Product's own machine, watch it, and write down what a user sees. Read the code afterwards.
 3. **Confirm the current rules with the owner.** Show concrete before-and-after examples. The code shows what the product does, not what the owner intended.
 4. **Write the requirements** in plain user language.
 5. **Write the story and its acceptance criteria.** Each criterion describes one thing a user can observe. Say what must not change as well as what must. Say which devices the story supports, from the project settings or the owner. If neither says, write "universal, not confirmed by the owner", which means every kind of device the build can run on.
@@ -39,7 +41,7 @@ Tell the coordinator about every idea you split out of the story, so it goes in 
 
 ## When there is a build
 
-Try it and answer one question: is this what the owner meant? Judge separately from QA. A build can pass every test and still miss the point.
+Try it on Product's own machine and answer one question: is this what the owner meant? Judge separately from QA. A build can pass every test and still miss the point. QA tests thoroughly on the primary simulator during development. Device-specific bugs from the post-merge sweep are follow-ups. The owner decides what ships.
 
 If the answer is no, say what is wrong in terms of what a user sees.
 
