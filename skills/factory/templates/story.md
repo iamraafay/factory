@@ -51,7 +51,7 @@ Exact checks that must pass before merge. The Builder reads this file, so leave 
 - [ ] Unit/integration tests pass in CI
 - [ ] QA: every acceptance criterion works
 - [ ] Product: the build is what the owner meant
-- [ ] Live check: (during development, run thoroughly on the primary device or simulator and capture proof. After the merge, the full device matrix; device-specific bugs are follow-ups)
+- [ ] Live check: (run the product on the primary device or simulator, and on any other device where this change could behave differently, and capture proof. Other devices are covered by the full regression before a release)
 
 ## Process trial
 

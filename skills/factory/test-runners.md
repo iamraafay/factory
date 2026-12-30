@@ -17,7 +17,7 @@ The runners are in the [factory repository](https://github.com/iamraafay/factory
 3. Add a workflow that checks out the project with `fetch-depth: 0`, installs Node and the project's own dependencies, then runs:
 
 ```yaml
-- uses: iamraafay/factory/runner@v0.7.0
+- uses: iamraafay/factory/runner@v0.7.1
   with:
     target: .
     scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
@@ -29,7 +29,7 @@ Browser tests also need this step before it:
 - run: npx --yes playwright@1.66.1 install --with-deps chromium
 ```
 
-For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.7.0` on QA's own Mac, with the secret `HOLDOUT_IOS_SCENARIOS_B64`. Roles never share that machine or a simulator.
+For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.7.1` on QA's own Mac, with the secret `HOLDOUT_IOS_SCENARIOS_B64`. Roles never share that machine or a simulator.
 
 Always name a version, never `main`, so the checks change only when the project chooses to update.
 
@@ -38,7 +38,7 @@ Always name a version, never `main`, so the checks change only when the project 
 Check out the factory at the same version, outside the project, and run the command:
 
 ```bash
-git clone --depth 1 --branch v0.7.0 https://github.com/iamraafay/factory.git ~/factory
+git clone --depth 1 --branch v0.7.1 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner
 npm run build --prefix ~/factory/runner
 node ~/factory/runner/dist/cli.js run --target . --scenarios ~/holdout-scenarios
@@ -48,14 +48,14 @@ It exits with `0` only if every scenario passed. Pull request comments work only
 
 ## On a pull request
 
-QA picks [the tests the change could affect](roles/qa.md#which-tests-to-run).
+QA picks [the cases the change could affect](roles/qa.md#the-run-plan).
 
-- **`runner-ios`** picks them itself with `--changed-only --no-full`, or `changed-only: "true"` and `no-full: "true"` in GitHub Actions. It needs a `featureMap` that says which files belong to which feature. If it can't place a change, it runs the core tests and reports "Full run needed". If it can't pick any test, it fails.
+- **`runner-ios`** picks them itself with `--changed-only --no-full`, or `changed-only: "true"` and `no-full: "true"` in GitHub Actions. It needs a `featureMap` that says which files belong to which feature. If it can't place a change, it runs the core tests and reports "Full run needed". That means a [full regression](flow.md#full-regressions) after the merge. If it can't pick any test, it fails.
 - **`runner`** has no such option. It runs every scenario in the folder it's given, so give it a folder with only the ones you need.
 
 ## Every night
 
-A scheduled job runs the full suite once enough has changed. It needs only git and the project's tests, and starts no agent. Save this as a script in the project, with the project's own shared paths and test command:
+Optional, and off by default. It doesn't replace a [full regression](flow.md#full-regressions). A scheduled job runs the full suite once enough has changed. It needs only git and the project's tests, and starts no agent. Save this as a script in the project, with the project's own test command, and its [core code](SKILL.md#project-settings) as the shared paths:
 
 ```sh
 #!/bin/sh
@@ -84,6 +84,6 @@ git push --quiet --force origin "$commit:refs/tags/last-full-run"
 
 ## Full guides
 
-- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.7.0/runner/README.md)
-- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.7.0/docs/holdout-secrets.md)
-- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.7.0/docs/holdout-ios.md)
+- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.7.1/runner/README.md)
+- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.7.1/docs/holdout-secrets.md)
+- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.7.1/docs/holdout-ios.md)

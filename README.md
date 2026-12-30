@@ -24,7 +24,7 @@ flowchart LR
 4. **Shift-Left** — every correction to an agent is encoded as a type, lint, CI check, or verification skill. See [skills/factory/playbooks/shift-left.md](skills/factory/playbooks/shift-left.md).
 5. **Ship Log & Demo** — merged, verified work becomes a dated entry and an X-ready demo. See [skills/factory/playbooks/ship-log.md](skills/factory/playbooks/ship-log.md).
 
-Three separate agents run the loop: Product, QA and Builder, each on its own machine. Who hands what to whom, and where the owner approves, is in [skills/factory/flow.md](skills/factory/flow.md). During development QA tests thoroughly on one primary simulator and stops the round on the first failing test case. After the merge it sweeps the full device matrix and raises device-specific bugs as follow-ups.
+Three separate agents run the loop: Product, QA and Builder, each on its own machine. Who hands what to whom, and where the owner approves, is in [skills/factory/flow.md](skills/factory/flow.md). QA writes a full test plan for each story. For each build it runs only the cases the change could affect, gives a reason for everything it skips, and stops the round on the first failing test case. A full regression runs every case before each release, and after a merge that touches the core code or whose effect QA can't tell.
 
 Rule zero: fix the loop before you automate it. Autonomous triggers come only after the loop has verified its own output on 1–2 real projects.
 
@@ -38,17 +38,18 @@ process/
   stories/
     012-export-to-pdf.md    the story and its acceptance criteria
   qa-results/
-    012-export-to-pdf.md    QA's results and test cases for that story
+    012-export-to-pdf.md    QA's full test plan for that story, and every run
+    full-regression-2027-01-15.md    a full regression, across all stories
 ```
 
-The story is committed before building starts. QA's results and test cases are saved after it passes. [The process folder](skills/factory/process.md) explains each step, from idea to verified.
+The story is committed before building starts. QA's results and test plans are saved after it passes. [The process folder](skills/factory/process.md) explains each step, from idea to verified.
 
 ## Use it in your project
 
 The factory comes as an agent skill, for any kind of software and any coding agent that supports skills. In your project, run:
 
 ```bash
-npx skills add iamraafay/factory@v0.7.0
+npx skills add iamraafay/factory@v0.7.1
 ```
 
 Commit the files it adds, then tell your agent: "Use the factory for this story." Agents without skill support can read the same files, starting with `SKILL.md`.
@@ -70,7 +71,8 @@ Commit the files it adds, then tell your agent: "Use the factory for this story.
 │   ├── 003-selective-holdouts-and-sealed-launch.md  # selective holdout runs + DEBUG sealed launch states
 │   ├── 004-faster-qa-rounds-and-process-trials.md  # Trial: faster QA rounds, and a gate on new factory rules
 │   ├── 005-commit-attribution.md  # commits name only the project owner
-│   └── 006-process-folder.md  # ideas, stories and QA results in one folder
+│   ├── 006-process-folder.md  # ideas, stories and QA results in one folder
+│   └── 007-focused-qa-runs.md  # Trial: a full test plan per story, and a run plan per build
 ├── runner/                   # Holdout Verify Runner CLI + GitHub Action (HTTP/CLI)
 ├── runner-ios/               # Holdout Verify Runner for Swift & iOS Simulator (XCUITest)
 ├── docs/
@@ -87,11 +89,11 @@ Commit the files it adds, then tell your agent: "Use the factory for this story.
 │   ├── SKILL.md              # where an agent starts, and the project settings
 │   ├── process.md            # the process folder, from idea to saved QA results
 │   ├── flow.md               # who hands what to whom, and where the owner approves
-│   ├── test-runners.md       # how to add a runner to a project, and the nightly full run
+│   ├── test-runners.md       # how to add a runner to a project, and the optional nightly full run
 │   ├── scripts/              # decides whether a nightly full run is due
 │   ├── roles/                # Product, QA, Builder
 │   ├── playbooks/            # spec, verify, shift-left, ship log
-│   └── templates/            # the tracker, a story, and its QA results
+│   └── templates/            # the tracker, a story, its QA results, and a full regression
 ├── shiplog/
 │   └── YYYY-MM-DD.md         # dated build-in-public entries
 └── .github/
@@ -126,9 +128,10 @@ pass/fail results. Full steps: [docs/holdout-secrets.md](docs/holdout-secrets.md
 | 001 | [holdout-verify-runner](ideas/001-holdout-verify-runner.md) | Building | CLI + GitHub Action: hidden black-box acceptance scenarios agents can't read or game. The quality gate for every other project |
 | 002 | [holdout-verify-runner-swift](ideas/002-holdout-verify-runner-swift.md) | Released (v0.1) | Swift & iOS adaptation: encrypted external XCUITest holdouts running black-box on macOS Simulator CI (`runner-ios/`) |
 | 003 | [selective-holdouts-and-sealed-launch](ideas/003-selective-holdouts-and-sealed-launch.md) | Released (v0.3.0) | Faster iOS iteration: `featureMap` runs only the hidden Simulator scenarios a change touches, and DEBUG-only `sealedLaunchStates` jump black-box UI tests straight to states like game-over |
-| 004 | [faster-qa-rounds-and-process-trials](ideas/004-faster-qa-rounds-and-process-trials.md) | Trial | First Trial: dedicated machines, two QA phases, stop at the first failure, parallel simulators, scoped re-checks. Measure: a QA round from about 3 hours to under 1 hour. New factory rules start as Trial |
+| 004 | [faster-qa-rounds-and-process-trials](ideas/004-faster-qa-rounds-and-process-trials.md) | Trial | First Trial: dedicated machines, stop at the first failure, parallel simulators. 007 replaced its two QA phases and scoped re-checks. Measure: a QA round from about 3 hours to under 1 hour. New factory rules start as Trial |
 | 005 | [commit-attribution](ideas/005-commit-attribution.md) | Adopted | Hygiene rule, owner requirement. Every commit, merge, tag, and pull request is attributed only to the project owner |
 | 006 | [process-folder](ideas/006-process-folder.md) | Adopted | Owner requirement. Every project keeps its ideas, stories and QA results in one `process/` folder in its own repo |
+| 007 | [focused-qa-runs](ideas/007-focused-qa-runs.md) | Trial | Second Trial: a full test plan for each story that stays intact, and a run plan for each build with a reason for every skip. Full regressions before every release and after core changes. Measure: fewer cases run on builds, and no wrong skips |
 | — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Released | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
 
 Have an idea? Open an issue with the **New Idea** form.

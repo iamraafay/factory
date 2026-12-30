@@ -30,10 +30,11 @@ The Builder works on its own dedicated machine. For an iPhone or iPad app, that 
 2. **Start from the latest version of the main branch on the remote**, on a new branch named after the story, such as `012-export-to-pdf`. Name the story in the pull request too. Leave the owner's local checkout alone. Follow [commit attribution](#commit-attribution) for the branch name, every commit, and any pull request.
 3. **Build what the story asks for, and nothing else.** Report other problems you notice instead of fixing them.
 4. **Leave the locked docs alone.** If a criterion can't be met as written, say why.
-5. **Write normal tests for your work and run the existing ones.** They are useful, but they don't count as verification.
+5. **Write normal tests for your work and run the existing ones.** QA may rely on one, but only after checking it against the locked criteria and running it itself. Passing your own tests doesn't verify the build.
 6. **Hand over a build** that QA and Product can run, with its commit. Check the branch first: if any commit breaks [commit attribution](#commit-attribution), rewrite it under the owner before you hand over.
 7. **Fix what comes back**, then hand over a new build. QA stops the round on the first failing test case, so start on that failure as soon as it arrives. **Agreed:** a story gets three build rounds, then it goes back to the owner.
 8. **Make every build identifiable**, so that no two builds look the same. Its commit is enough, unless the project also uses version or build numbers. Then raise the number for every build.
+9. **Trial:** if QA asks through the coordinator for a way to start at a certain screen, add one. Loading saved data from outside the product is best. If that isn't possible, use a launch option that the version users get leaves out.
 
 ## Commit attribution
 

@@ -3,7 +3,7 @@ name: factory
 description: Take a software change from idea to verified build with three separate agents, Product, QA and Builder, and the owner's approval at set points. Use when asked to use the factory, to plan, build or verify a story with it, to act as one of its roles, or to set it up in a project.
 license: MIT
 metadata:
-  version: "0.7.0"
+  version: "0.7.1"
 ---
 
 # Factory
@@ -48,23 +48,24 @@ A project can change these defaults in its agent instructions file, such as `AGE
 | Where stories go | `process/stories/`, one file for each story. See [the process folder](process.md) |
 | Tracker | `process/IDEAS.md`. See [the tracker](flow.md#the-tracker) |
 | Supported devices | Universal: every kind of device the build can run on. QA asks if nothing says. See [supported devices](roles/qa.md#supported-devices) |
-| Primary device | One typical device or simulator. During development QA tests thoroughly on this one only. See [two phases](roles/qa.md#two-phases) |
+| Primary device | One typical device or simulator. QA tests each build on this one, and adds another only where the change could behave differently. See [the run plan](roles/qa.md#the-run-plan) |
+| Core code | The code nearly everything depends on, such as the main logic and how data is saved. QA suggests the list of files. A merge that touches them needs a [full regression](flow.md#full-regressions) |
 | Role machines | Builder, QA and Product each have their own. For iOS, each has its own cloud Mac. Roles never share a machine or a simulator |
 | How to build, test and run it | What the project's README or agent instructions say |
 | How a build is identified | Commit and date. Add a version or build number if the project has one |
-| Where QA results go | `process/qa-results/`, one file for each story, with the same name as the story. Saved once the story passes |
-| Where hidden tests are kept | On the QA machine, outside the repository, until the story passes. Then the test cases are saved with its results |
-| Nightly full run | Once 300 lines have changed since the last one that passed. Off until the project [schedules it](test-runners.md#every-night). See [the nightly full run](flow.md#the-nightly-full-run) |
+| Where QA results go | `process/qa-results/`, one file for each story, with the same name as the story. Saved once the story passes. Each full regression gets its own file there |
+| Where hidden tests are kept | On the QA machine, outside the repository, until the story passes. Then the full plan and the run plans are saved with its results |
+| Nightly full run | Off. If the project [schedules it](test-runners.md#every-night), it runs once 300 lines have changed since the last one that passed. See [the nightly full run](flow.md#the-nightly-full-run) |
 | Automatic hidden tests | Off. See [test-runners.md](test-runners.md) |
 | Ship log | Off |
 | Public posts | Off |
 
 ## Setting it up in a project
 
-1. Ask the owner for any setting you can't find out yourself, including which devices the product supports, which primary device QA should use during development, which machine each role runs on, and the name and email to use on every commit, merge commit, and tag. Add the ones that differ to the project's agent instructions.
+1. Ask the owner for any setting you can't find out yourself, including which devices the product supports, which primary device QA should use, which files are its core code, which machine each role runs on, and the name and email to use on every commit, merge commit, and tag. Add the ones that differ to the project's agent instructions.
 2. Create the [`process/` folder](process.md), with `IDEAS.md` from [templates/tracker.md](templates/tracker.md). If the project already has specs or a list of ideas, [bring them in](#adding-a-tracker-to-a-project-that-already-has-specs).
 3. Offer a [test runner](test-runners.md) only if one fits the project. The factory works without one.
-4. If the project has scripted tests, offer to schedule the [nightly full run](test-runners.md#every-night). Until it's scheduled, tell the owner that nothing catches what a pull request's own tests miss.
+4. Tell the owner that the [full regression](flow.md#full-regressions) is what catches anything QA wrongly skipped, and when it runs. If the project has many scripted tests and long gaps between releases, offer the optional [nightly full run](test-runners.md#every-night) too.
 
 ### Moving to the process folder from an earlier version
 
@@ -74,6 +75,10 @@ Before v0.7.0, specs went in `ideas/`, the tracker was `ideas/TRACKER.md`, and a
 - **Keep them where they are.** Name the current places in the project settings. New stories then go there too.
 
 Either way, keep the old results page as it is, and give each new story its own results file. Don't add old test cases to the repository unless the owner asks.
+
+### Moving to full plans from an earlier version
+
+Stories tested before v0.7.1 have no full plan, so a full regression would miss them. Before the first one, QA writes a full plan for each of those stories whose features still exist, from the story and its old results. Keep those plans on the QA machine, and ask the owner before adding them to the repository. Stories still in progress get their full plan before their next build.
 
 ### Adding a tracker to a project that already has specs
 
