@@ -2,7 +2,7 @@
 
 Work out what the owner means, write it down so others can build and test it, and later judge whether the build is what was meant.
 
-Product runs on its own dedicated machine. For an iPhone or iPad app, that is its own cloud Mac. It never shares that machine or a simulator with QA or the Builder. Hidden tests live only on the QA machine.
+Product runs on its own dedicated machine. For an iPhone or iPad app, that is its own cloud Mac. It never shares that machine or a simulator with QA or the Builder. Hidden tests stay on the QA machine until the story passes.
 
 ## Gets
 
@@ -20,14 +20,14 @@ Product runs on its own dedicated machine. For an iPhone or iPad app, that is it
 2. **Use the real product.** Run it on Product's own machine, watch it, and write down what a user sees. Read the code afterwards.
 3. **Confirm the current rules with the owner.** Show concrete before-and-after examples. The code shows what the product does, not what the owner intended.
 4. **Write the requirements** in plain user language.
-5. **Write the story and its acceptance criteria.** Each criterion describes one thing a user can observe. Say what must not change as well as what must. Say which devices the story supports, from the project settings or the owner. If neither says, write "universal, not confirmed by the owner", which means every kind of device the build can run on.
+5. **Write the story and its acceptance criteria** in [`process/stories/`](../process.md), from [the template](../templates/story.md). Number the criteria. Each criterion describes one thing a user can observe. Say what must not change as well as what must. Say which devices the story supports, from the project settings or the owner. If neither says, write "universal, not confirmed by the owner", which means every kind of device the build can run on.
 6. **Prototype the options.** Give the owner a few designs to try, with a recommendation.
 7. **Get the owner's approval of the prototype.** **Proposed:** with it, list in a few plain lines what changes and what stays the same, because a prototype can't show everything.
 8. **Take the story through the [story debate](../flow.md#the-story-debate).** Fix each blocker or explain why the story is right. Whoever raised it decides whether it's cleared.
 9. **Send anything that changes what the owner approved back to the owner,** even if every reviewer agrees with it.
 10. **Keep test notes in a separate doc.** The Builder reads the locked docs, so nothing about testing belongs in them.
 
-The story locks when no blockers are open.
+The story locks when no blockers are open. The coordinator commits it before the build starts.
 
 If a change to the product's rules comes up, treat it as its own story, and show its effect before asking the owner to choose.
 

@@ -11,7 +11,7 @@ Three separate agents take a change from idea to verified build. Each runs on it
 Two more take part without a role file:
 
 - **The owner** approves the prototype at the start and the result at the end.
-- **The coordinator** starts each agent on its own machine with its role file, passes work between them, and brings decisions to the owner. It also keeps [the tracker](#the-tracker) and [retires broken builds](#when-a-broken-build-is-fixed). It never approves on the owner's behalf, and never clears a blocker. Hidden tests stay on the QA machine.
+- **The coordinator** starts each agent on its own machine with its role file, passes work between them, and brings decisions to the owner. It commits each locked story before the build starts. It also keeps [the tracker](#the-tracker) and [retires broken builds](#when-a-broken-build-is-fixed). It never approves on the owner's behalf, and never clears a blocker. Hidden tests stay on the QA machine until the story passes.
 
 Anything marked **Proposed** is not settled. Agents can work that way for now, but the owner hasn't agreed to it as a rule.
 
@@ -21,6 +21,8 @@ The [story debate](#the-story-debate) is **Proposed**, and on trial until the ow
 
 ## The flow
 
+Ideas, stories and QA results are kept in the project's `process/` folder. [process.md](process.md) describes it in words, from idea to saved results.
+
 ```mermaid
 flowchart TD
     P["Product: draft story, criteria, prototype"] --> A{"Owner approves the prototype"}
@@ -29,7 +31,8 @@ flowchart TD
     F -->|"whoever raised it clears it or keeps it"| D
     D -->|"would change what was approved"| A
     D -->|"open blockers, round 3"| X{"Owner decides what next"}
-    D -->|"no open blockers: locked"| Q2["QA: write hidden tests, run them on the previous build"]
+    D -->|"no open blockers: locked"| L["Coordinator: commit the story"]
+    L --> Q2["QA: write hidden tests, run them on the previous build"]
     Q2 --> G{"Owner says go"}
     G --> B["Builder: build on its own branch"]
     B --> V["QA: test thoroughly on the primary simulator"]
@@ -38,7 +41,8 @@ flowchart TD
     J --> Y
     Y -->|"first failing case, rounds 1 and 2: stop the round"| B
     Y -->|"no, round 3"| O{"Owner decides what next"}
-    Y -->|"yes"| S{"Owner approves the result"}
+    Y -->|"yes"| R["QA: save the results and test cases"]
+    R --> S{"Owner approves the result"}
     S -->|"approved"| M["Merge"]
     M --> W["QA: full device sweep, follow-ups for device-specific bugs"]
 ```
@@ -47,17 +51,17 @@ flowchart TD
 |---|---|---|---|
 | 1 | Product | A prototype | Owner, for approval |
 | 2 | Product | Requirements, story, acceptance criteria and the approved prototype | Reviewers, for the debate |
-| 3 | Reviewers | Blockers, with suggested wording | Product, until none are open. Then the story locks |
-| 4 | QA | Results of its hidden tests on the previous build | Results page |
+| 3 | Reviewers | Blockers, with suggested wording | Product, until none are open. Then the story locks, and the coordinator commits it to the main branch |
+| 4 | QA | Results of its hidden tests on the previous build | Coordinator. They go in the results file later |
 | 5 | Owner | The go to build | Builder, with the locked docs only |
 | 6 | Builder | A branch and a build. Commits follow [commit attribution](#commit-attribution) | QA and Product, each on its own machine |
-| 7 | QA and Product | Two separate verdicts. QA tests thoroughly on the primary simulator. On the first failing test case, QA stops the round and hands the failure back | Owner if both say yes. Builder if either says no, up to the round limit |
+| 7 | QA and Product | Two separate verdicts. QA tests thoroughly on the primary simulator. On the first failing test case, QA stops the round and hands the failure back | Owner if both say yes, once QA has [saved the results and test cases](process.md#from-idea-to-verified). Builder if either says no, up to the round limit |
 | 8 | Owner | Approval of the result. The coordinator checks the branch against [commit attribution](#commit-attribution) before this handoff | Merge |
 | 9 | QA | Full device matrix on the merged build | Follow-ups for device-specific bugs. The owner decides what ships |
 
 ## The tracker
 
-One file lists every idea, request, story and decision, so the owner can see what is waiting for them and a new agent can see where things stand. It starts from [templates/tracker.md](templates/tracker.md), and the [project settings](SKILL.md#project-settings) say where it lives.
+One file, `process/IDEAS.md` by default, lists every idea, request, story and decision, so the owner can see what is waiting for them and a new agent can see where things stand. It starts from [templates/tracker.md](templates/tracker.md), and the [project settings](SKILL.md#project-settings) say where it lives.
 
 The coordinator:
 
@@ -103,7 +107,7 @@ Before a story locks, reviewers argue against it.
 3. **Reviewers can tighten the wording, not change what the product does.** Anything that would change what the owner approved goes back to the owner.
 4. **QA shares its objections, not its tests.** "This criterion doesn't say what counts as easy to see" is fine. The test QA plans for it is not, because the Builder reads the story that comes out.
 5. **Up to three rounds,** counted separately from the Builder's three.
-6. **The story locks when no blockers are open.** The owner doesn't have to approve it again.
+6. **The story locks when no blockers are open.** The owner doesn't have to approve it again. The coordinator then commits it to the main branch, before any building starts.
 
 These details fill gaps in the idea, and the owner hasn't been asked about them yet:
 
@@ -156,7 +160,7 @@ A previous build that works and only lacks the new change isn't broken. QA still
 
 ### Separate machines
 
-**Trial:** Builder, QA and Product each run on their own dedicated machine. For an iPhone or iPad app, each gets its own cloud Mac. Roles never share a machine or a simulator. Hidden tests live only on the QA machine.
+**Trial:** Builder, QA and Product each run on their own dedicated machine. For an iPhone or iPad app, each gets its own cloud Mac. Roles never share a machine or a simulator. Hidden tests stay on the QA machine until the story passes.
 
 The coordinator starts each role on its machine. It never copies hidden tests onto the Builder's machine or Product's machine.
 
@@ -180,7 +184,7 @@ The coordinator starts each role on its machine. It never copies hidden tests on
 
 ## Rules
 
-1. **Criteria lock before the build.** Otherwise they could be adjusted to fit what got built.
+1. **Criteria lock before the build,** and the locked story is committed before it starts. Otherwise they could be adjusted to fit what got built.
 2. **Both have to say yes.** QA and Product judge separately, and neither can overrule the other.
 3. **The Builder hears what is wrong, not how it was tested.** "The 1 is hard to see on dark tiles" is fine. The check that found it is not.
 4. **Three build rounds per story.** A round is one build judged by QA and Product. If the third is still a no, the story goes back to the owner, who decides whether to change it, allow more rounds or stop. Every "what is wrong" message tells the Builder a little more about the hidden tests, so with enough rounds it could build to pass them.
@@ -208,20 +212,23 @@ Product and QA follow this whenever they commit. The coordinator follows it for 
 | Locked requirements, story and design | Yes | Yes | Yes |
 | Tracker | Yes | Yes | Not needed, but safe to read |
 | Notes on what existing tests cover | Yes | Yes | No |
-| Hidden tests | No (proposed) | Yes | No |
+| Hidden tests, before the story passes | No (proposed) | Yes | No |
+| Saved results and test cases, in `process/qa-results/` | Yes | Yes | Not until its story is merged |
 | QA results, by criterion | Yes | Yes | Yes |
 
-Hidden tests never go in the product repo, the factory repo, shared project files or a published page. They live only on the QA machine.
+Until the story passes, hidden tests stay on the QA machine. They don't go in the product repo, shared project files or a published page. After it passes, QA saves the test cases with the results: see [the process folder](process.md). They never go in the factory repo.
 
 ## Known limit, and when to revisit it
 
-Separate machines keep the hidden tests off the Builder's machine and Product's machine. Isolation still depends on the coordinator actually starting each role on its own machine, and on hidden tests staying on the QA machine.
+Until a story passes, separate machines keep the hidden tests off the Builder's machine and Product's machine. Isolation still depends on the coordinator actually starting each role on its own machine, and on hidden tests staying on the QA machine.
+
+**Agreed:** after a story passes, its test cases are in the repository, and the Builder is told not to open them. That is an instruction, not a lock. A lock can be added if the Builder is ever found working to the tests.
 
 Bring it back to the owner if a run shows any of these:
 
 - Two roles shared a machine or a simulator.
-- Hidden tests were on a machine other than QA's.
-- The Builder opened, or could have opened, the hidden tests.
+- Hidden tests were on a machine other than QA's before the story passed.
+- The Builder opened the hidden tests or `process/qa-results/`, or could have opened the tests before the story passed.
 - The code seems written to suit the tests: it handles particular test cases, or behaves differently while being tested.
 - The diff has logging or file writes that the story doesn't explain.
 - A build passes QA, but Product or the owner finds it doesn't do what the criteria say.

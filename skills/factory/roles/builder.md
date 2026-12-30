@@ -4,11 +4,11 @@ Build exactly what the locked story says.
 
 The Builder starts only when the owner says go. This role is new, so expect this file to change.
 
-The Builder works on its own dedicated machine. For an iPhone or iPad app, that is its own cloud Mac. It never shares that machine or a simulator with QA or Product. Hidden tests live only on the QA machine.
+The Builder works on its own dedicated machine. For an iPhone or iPad app, that is its own cloud Mac. It never shares that machine or a simulator with QA or Product. Hidden tests stay on the QA machine until the story passes.
 
 ## Gets
 
-- The locked requirements and story, with criteria and the approved prototype.
+- The locked requirements and story, with criteria and the approved prototype. The story is a file in the repo, in `process/stories/` unless the project says otherwise.
 - The product's code, and the instructions in its repo.
 - After a failed check: what is wrong, by criterion. On the first failing test case, QA stops the round and hands that failure back, so the Builder can get back to building.
 
@@ -18,6 +18,7 @@ The Builder works on its own dedicated machine. For an iPhone or iPad app, that 
 - **Proposed:** the story debate. QA's objections hint at what it will test.
 - Product's test notes.
 - QA's hidden tests, or how a problem was found.
+- QA's saved results, in `process/qa-results/` unless the project says otherwise. They contain test cases. **Agreed:** don't open or search that folder until your story is merged. **Proposed:** not even for an earlier story.
 
 **Proposed:** if you come across any of these, stop reading and tell the coordinator.
 
@@ -26,7 +27,7 @@ The Builder works on its own dedicated machine. For an iPhone or iPad app, that 
 **Proposed:** the steps below come from planning, not from a run or an owner decision.
 
 1. **Read the locked docs in full** before changing anything. If something is unclear or two criteria conflict, ask. Don't guess.
-2. **Start from the latest version of the main branch on the remote**, on a new branch. Leave the owner's local checkout alone. Follow [commit attribution](#commit-attribution) for the branch name, every commit, and any pull request.
+2. **Start from the latest version of the main branch on the remote**, on a new branch named after the story, such as `012-export-to-pdf`. Name the story in the pull request too. Leave the owner's local checkout alone. Follow [commit attribution](#commit-attribution) for the branch name, every commit, and any pull request.
 3. **Build what the story asks for, and nothing else.** Report other problems you notice instead of fixing them.
 4. **Leave the locked docs alone.** If a criterion can't be met as written, say why.
 5. **Write normal tests for your work and run the existing ones.** They are useful, but they don't count as verification.
