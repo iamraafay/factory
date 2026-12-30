@@ -43,7 +43,7 @@ If you commit specs, prototypes, or locked docs, follow [commit attribution](../
 
 ## When there is a build
 
-Try it on Product's own machine and answer one question: is this what the owner meant? Judge separately from QA. A build can pass every test and still miss the point. QA tests thoroughly on the primary simulator during development. Device-specific bugs from the post-merge sweep are follow-ups. The owner decides what ships.
+Try it on Product's own machine and answer one question: is this what the owner meant? Judge separately from QA. A build can pass every test and still miss the point. QA tests what each build could have changed, and a [full regression](../flow.md#full-regressions) covers everything before a release. The owner decides what ships.
 
 If the answer is no, say what is wrong in terms of what a user sees.
 

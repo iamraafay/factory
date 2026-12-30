@@ -32,19 +32,23 @@ flowchart TD
     D -->|"would change what was approved"| A
     D -->|"open blockers, round 3"| X{"Owner decides what next"}
     D -->|"no open blockers: locked"| L["Coordinator: commit the story"]
-    L --> Q2["QA: write hidden tests, run them on the previous build"]
+    L --> Q2["QA: write the full test plan, hidden, and run it on the previous build"]
     Q2 --> G{"Owner says go"}
     G --> B["Builder: build on its own branch"]
-    B --> V["QA: test thoroughly on the primary simulator"]
+    B --> V["QA: write the run plan for this build, then run it"]
     B --> J["Product: is it what was meant?"]
     V --> Y{"Both say yes"}
     J --> Y
     Y -->|"first failing case, rounds 1 and 2: stop the round"| B
     Y -->|"no, round 3"| O{"Owner decides what next"}
-    Y -->|"yes"| R["QA: save the results and test cases"]
+    Y -->|"yes"| R["QA: save the results and both plans"]
     R --> S{"Owner approves the result"}
     S -->|"approved"| M["Merge"]
-    M --> W["QA: full device sweep, follow-ups for device-specific bugs"]
+    M --> C{"Core code changed, or QA couldn't tell what's affected?"}
+    C -->|"yes"| W["QA: full regression"]
+    C -->|"no"| N["Nothing more until a release"]
+    W --> E["Before every release: full regression on that exact build"]
+    N --> E
 ```
 
 | Step | Who | Hands over | To |
@@ -52,12 +56,12 @@ flowchart TD
 | 1 | Product | A prototype | Owner, for approval |
 | 2 | Product | Requirements, story, acceptance criteria and the approved prototype | Reviewers, for the debate |
 | 3 | Reviewers | Blockers, with suggested wording | Product, until none are open. Then the story locks, and the coordinator commits it to the main branch |
-| 4 | QA | Results of its hidden tests on the previous build | Coordinator. They go in the results file later |
+| 4 | QA | Results of its hidden [full plan](roles/qa.md#the-full-plan) on the previous build | Coordinator. They go in the results file later |
 | 5 | Owner | The go to build | Builder, with the locked docs only |
 | 6 | Builder | A branch and a build. Commits follow [commit attribution](#commit-attribution) | QA and Product, each on its own machine |
-| 7 | QA and Product | Two separate verdicts. QA tests thoroughly on the primary simulator. On the first failing test case, QA stops the round and hands the failure back | Owner if both say yes, once QA has [saved the results and test cases](process.md#from-idea-to-verified). Builder if either says no, up to the round limit |
+| 7 | QA and Product | Two separate verdicts. QA runs the cases its [run plan](roles/qa.md#the-run-plan) picked, and lists what it skipped and why. On the first failing test case, QA stops the round and hands the failure back | Owner if both say yes, once QA has [saved the results and both plans](process.md#from-idea-to-verified). Builder if either says no, up to the round limit |
 | 8 | Owner | Approval of the result. The coordinator checks the branch against [commit attribution](#commit-attribution) before this handoff | Merge |
-| 9 | QA | Full device matrix on the merged build | Follow-ups for device-specific bugs. The owner decides what ships |
+| 9 | QA | Results of a [full regression](#full-regressions), before every release and after a merge that touches the core code or whose effect QA couldn't tell | Coordinator, then the owner, who decides what ships |
 
 ## The tracker
 
@@ -86,7 +90,7 @@ The tracker and the specs use the same ones:
 | `locked` | No open blockers. QA prepares its tests, and the owner decides when to build |
 | `building` | The Builder is working on it, including fixes after a failed round |
 | `testing` | QA and Product are judging a build, or the owner is deciding on the result |
-| `merged` | On the main branch, but users can't get it yet. QA still runs the [full device sweep](roles/qa.md#two-phases) |
+| `merged` | On the main branch, but users can't get it yet. A [full regression](#full-regressions) comes before the release |
 | `released` | Users can get it |
 | `parked` | Not now. Say why |
 | `dropped` | Not doing it. Say why |
@@ -117,18 +121,27 @@ These details fill gaps in the idea, and the owner hasn't been asked about them 
 - **Proposed:** if it isn't clear whether a change is only wording, treat it as a change to what was approved.
 - **Proposed:** the coordinator tells the owner when a story locks, and what changed in the debate.
 
+## Full regressions
+
+**Agreed:** a pull request doesn't get a full test run. QA runs only what its [run plan](roles/qa.md#the-run-plan) picks for that build. A full regression runs every case on every supported kind of device, at two moments:
+
+1. **Before every release,** always, on the exact build that will be released.
+2. **After a merge that touches the [core code](SKILL.md#project-settings),** or whose effect QA couldn't tell.
+
+The coordinator starts it, and brings what it finds to the owner. [qa.md](roles/qa.md#full-regressions) says what it covers. **Proposed:** nothing is released while a full regression is failing, unless the owner accepts the problem.
+
+The risk is that QA skips something the change did break. That can stay on the main branch until the next full regression, which records it as a wrong skip.
+
 ## The nightly full run
 
-**Agreed:** a pull request doesn't get a full test run. QA runs [the tests it could affect](roles/qa.md#which-tests-to-run), and every test runs overnight once enough has changed on the main branch.
+**Optional, and off by default.** A project with scripted tests can also run all of them overnight, once enough has changed on the main branch. It finds a wrong skip sooner. It is only the scripted part, so it never replaces a full regression.
 
 1. **A script decides, not an agent,** so a quiet night uses no AI. [full-run-due.sh](scripts/full-run-due.sh) counts the lines added and removed since the last full run that passed. Small changes add up from night to night until they reach the limit. [Setting it up](test-runners.md#every-night) takes one scheduled job.
 2. **Agreed:** the limit is 300 lines, not counting Markdown files. A project can [change it](SKILL.md#project-settings).
-3. **Agreed:** a change to a shared path makes a full run due whatever its size. Shared paths are the code most features depend on, and any file QA couldn't match to a feature. The coordinator keeps the list in the scheduled job.
+3. **Agreed:** a change to a shared path makes a full run due whatever its size. Use the project's [core code](SKILL.md#project-settings) as the shared paths.
 4. **The full run is scripted too.** Start an agent only if a test fails, and only if that failure hasn't been reported yet.
-5. **If it fails,** QA finds which change caused it, by criterion. The coordinator adds it to the tracker and tells the owner. The changes keep counting until a full run passes, so it normally runs again the next night.
-6. **Agreed:** every release gets a full run first, whatever the limit says. **Proposed:** nothing is released while a full run is failing, unless the owner accepts the problem.
-
-The risk is that a change can break something its own tests don't cover, and that can stay on the main branch until the next full run.
+5. **If it fails,** QA handles it like a [failure in a full regression](roles/qa.md#full-regressions). The changes keep counting until a full run passes, so it normally runs again the next night.
+6. **After a full regression passes** on the main branch, the coordinator moves the `last-full-run` tag to that commit, so the same changes aren't tested again that night.
 
 ## When a broken build is fixed
 
@@ -151,10 +164,10 @@ A previous build that works and only lacks the new change isn't broken. QA still
 
 ## First Trial: faster QA rounds
 
-**Trial.** These five rules are the first process Trial. Follow them for the next 1 to 2 stories.
+**Trial.** These three rules are the first process Trial. Follow them for the next 1 to 2 stories. It started with five. [Focused QA runs](#second-trial-focused-qa-runs) replaced the other two, the two QA phases and scoped re-checks.
 
 - **Problem:** one QA pass took about 3 hours. Every device was tested on every round, failures were held until the pass ended, and the Builder waited.
-- **Measure:** a QA round goes from about 3 hours to under 1 hour.
+- **Measure:** a QA round goes from about 3 hours to under 1 hour. This judges the Trial. It is never a reason to stop a run or drop a case.
 - **Trial:** the next 1 to 2 stories.
 - **Adopted** only if a QA round is under 1 hour on those stories. Otherwise drop the rules that didn't help, with a note saying why.
 
@@ -164,23 +177,26 @@ A previous build that works and only lacks the new change isn't broken. QA still
 
 The coordinator starts each role on its machine. It never copies hidden tests onto the Builder's machine or Product's machine.
 
-### Two QA phases
-
-**Trial:** while a story is being developed, including every build round, QA tests the story thoroughly on one primary device or simulator only.
-
-**Trial:** once the story has been handed off and merged, QA verifies across the full device matrix: other iPhones, iPad, foldables, Split View, largest text sizes, VoiceOver, a Release build, and so on. Device-specific bugs from that sweep are acceptable as follow-ups. The owner decides what ships.
-
 ### Fail fast
 
 **Trial:** on the first failing test case, QA stops the round right away and hands the failure back to the Builder, so the Builder can get back to building. It doesn't keep running the remaining cases. The wording is safe to share, with no hidden test details.
 
 ### Parallel runs
 
-**Trial:** on its own machine, QA runs independent test cases on several simulators at once. Start with 2 to 3, and adjust if boots or screenshots hang. After the merge, the same applies to independent devices in the sweep. If a case fails, QA still stops the round on that first failure.
+**Trial:** on its own machine, QA runs independent test cases on several simulators at once. Start with 2 to 3, and adjust if boots or screenshots hang. The same applies to a full regression. If a case fails in a build round, QA still stops the round on that first failure. A full regression keeps going.
 
-### Scoped re-checks
+## Second Trial: focused QA runs
 
-**Trial:** after a QA no, the re-check covers only what changed and what those changes touch. Full passes are for a story's first build and the post-merge device sweep.
+**Trial:** QA chooses what to test on each build, instead of testing everything or working to a clock. Follow it for the next 1 to 2 stories.
+
+- **The full plan, one for each story.** QA writes it before the build, with a numbered case for each thing to prove. It [stays intact](roles/qa.md#the-full-plan), and all the full plans together are the full regression.
+- **The run plan, one for each build.** QA picks cases from the full plans by number and gives a reason for each skip. It [asks three questions](roles/qa.md#the-run-plan): could this change have broken it, what's the cheapest way to prove it, and where could the answer be different?
+
+How it is judged:
+
+- **Problem:** QA ran far more than a change could affect. Even with the first Trial's rules in place, a story's first round took over 2 hours.
+- **Measure:** runs on builds use fewer cases than running everything would, and the next [full regression](#full-regressions) finds no wrong skips.
+- **Adopted** only if both are true for those stories. Otherwise change or drop it, with a note saying why.
 
 ## Rules
 
@@ -188,7 +204,7 @@ The coordinator starts each role on its machine. It never copies hidden tests on
 2. **Both have to say yes.** QA and Product judge separately, and neither can overrule the other.
 3. **The Builder hears what is wrong, not how it was tested.** "The 1 is hard to see on dark tiles" is fine. The check that found it is not.
 4. **Three build rounds per story.** A round is one build judged by QA and Product. If the third is still a no, the story goes back to the owner, who decides whether to change it, allow more rounds or stop. Every "what is wrong" message tells the Builder a little more about the hidden tests, so with enough rounds it could build to pass them.
-5. **The owner decides what ships.** Device-specific bugs found after the merge are follow-ups, unless the owner says otherwise.
+5. **The owner decides what ships.** A bug that a full regression finds goes to the owner. It doesn't reopen a merged story unless the owner says so.
 6. **Commit attribution.** Every commit, merge, tag, and pull request follows [commit attribution](#commit-attribution).
 
 ## Commit attribution
@@ -213,10 +229,10 @@ Product and QA follow this whenever they commit. The coordinator follows it for 
 | Tracker | Yes | Yes | Not needed, but safe to read |
 | Notes on what existing tests cover | Yes | Yes | No |
 | Hidden tests, before the story passes | No (proposed) | Yes | No |
-| Saved results and test cases, in `process/qa-results/` | Yes | Yes | Not until its story is merged |
+| Saved results and test plans, in `process/qa-results/` | Yes | Yes | Not until its story is merged |
 | QA results, by criterion | Yes | Yes | Yes |
 
-Until the story passes, hidden tests stay on the QA machine. They don't go in the product repo, shared project files or a published page. After it passes, QA saves the test cases with the results: see [the process folder](process.md). They never go in the factory repo.
+Until the story passes, hidden tests stay on the QA machine. They don't go in the product repo, shared project files or a published page. After it passes, QA saves the full plan and run plans with the results: see [the process folder](process.md). They never go in the factory repo.
 
 ## Known limit, and when to revisit it
 

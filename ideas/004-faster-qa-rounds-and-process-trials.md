@@ -30,6 +30,8 @@ On the next story, a QA round finishes in under 1 hour: one primary simulator du
 
 ## The Trial rules
 
+> **Changed in v0.7.1:** [focused QA runs](007-focused-qa-runs.md) replaced rules 2 and 5. There is no device sweep after every merge. Rules 1, 3 and 4 are still on Trial.
+
 Follow these for the next 1 to 2 stories. Details live in [flow.md](../skills/factory/flow.md#first-trial-faster-qa-rounds) and [qa.md](../skills/factory/roles/qa.md).
 
 1. Builder, QA and Product each run on their own dedicated machine. For iOS, each gets its own cloud Mac. Roles never share a machine or a simulator. Hidden tests live only on the QA machine.

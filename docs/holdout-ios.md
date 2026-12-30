@@ -55,7 +55,7 @@ The same runner works on your Mac with no GitHub environment variables. Local mo
 One-time setup:
 
 ```bash
-git clone --branch v0.7.0 https://github.com/iamraafay/factory.git ~/factory
+git clone --branch v0.7.1 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner-ios
 ```
 
@@ -103,7 +103,7 @@ Output is a redacted pass/fail summary on stdout, and the exit code is `0` only 
 
 ## Selective holdout runs (`featureMap` + `--changed-only`)
 
-A selective run tests what a pull request could affect. It doesn't replace the full suite, which runs [overnight once enough has changed](../skills/factory/flow.md#the-nightly-full-run) and before a release.
+A selective run tests what a pull request could affect. It doesn't replace the full suite, which is part of every [full regression](../skills/factory/flow.md#full-regressions): before a release, and after a merge that touches the core code or whose effect QA couldn't tell.
 
 Add an optional `featureMap` to `holdout.config.yml`. Each feature lists the repo file globs that belong to it and the scenario tags or name prefixes that cover it. The reserved `shared` entry lists files that affect every feature (engine, model, persistence, app entry point). Scenario tags live in the hidden bundle's `manifest.yml`, so the public config only names coarse bucket labels.
 

@@ -12,6 +12,8 @@ Newest round first. Copy this section for each round, and keep the earlier ones.
 - **Build tested:** commit, date, and version if it has one
 - **Compared with:** commit, date, and version if it has one
 - **Devices:** (which ones, and whether the owner chose them or the build was treated as universal)
+- **Files changed:** since which build, or "first build"
+- **Full regression needed after the merge:** no | yes, because ...
 - **Verdict:** yes | no
 
 | Criterion | Result | What a user sees, if it failed |
@@ -20,12 +22,21 @@ Newest round first. Copy this section for each round, and keep the earlier ones.
 
 **Bugs found:**
 
-**Not tested, and why:**
+**Run plan:** every case that ran or was skipped, picked from the full plan below and from earlier stories' plans. Name an earlier story's case like `012-3`.
 
-## Test cases
+| Cases | Plan | Why |
+|---|---|---|
+| 1 | Run: unit test / in the product, and on which device | |
+| 2 | Skip. Last passed on build ... | |
 
-Leave this section out if the story stopped before it passed.
+**Couldn't be tested, and why:**
 
-| Case | Criterion | Start from | Do | Expect |
-|---|---|---|---|---|
-| 1 | 1 | | | |
+## Full plan
+
+Leave this section and the run plans out if the story stopped before it passed.
+
+A run never removes a case, and numbers are never reused. A new test is added here first. If a later story changes a rule, write "Replaced by NNN" under Status and keep the case.
+
+| Case | Criterion | Start from | Do | Expect | Where the answer could differ | Status |
+|---|---|---|---|---|---|---|
+| 1 | 1 | | | | | Current |
