@@ -8,12 +8,12 @@ A one-line pitch from an issue, a voice note, or a message. Messy is fine.
 
 ## Steps
 
-1. **Copy the template.** [`templates/idea.md`](../templates/idea.md) → `ideas/NNN-short-name.md`, or wherever the [project settings](../SKILL.md#project-settings) say. NNN is the next free number.
+1. **Copy the template.** [`templates/story.md`](../templates/story.md) → `process/stories/NNN-short-name.md`, or wherever the [project settings](../SKILL.md#project-settings) say. NNN is the next free number.
 2. **Write the problem first.** One paragraph: who hurts, how often, what they do today. If you can't, the idea isn't ready. Leave it as `idea` in the [tracker](../flow.md#the-tracker) and stop. If you can, its status is now `drafting`.
 3. **Name the user.** One specific first user, not "everyone".
 4. **List non-goals.** At least three. This is the cheapest way to cut scope.
 5. **Define the demo.** What would you show someone in 15–30 seconds? Work backward from it. If the demo is boring, shrink or change the idea.
-6. **Write the gate.** Exact checks that must pass before merge. See [verify.md](verify.md). A spec without a gate is not done.
+6. **Write what changes, what stays the same, and the acceptance criteria.** Number the criteria. Each one is something a user can observe. Then **write the gate:** exact checks that must pass before merge. See [verify.md](verify.md). A spec without a gate is not done.
 7. **Pick the stack.** Prefer what the worker can run and verify in a clean VM. Any platform is fine if it can be checked. Fill in the supported devices too: list them from the project settings or the owner. If neither says, write "universal, not confirmed by the owner".
 8. **Link the issue and hand the brief to the coordinator,** which sets the status to `needs approval` once the owner has a prototype to look at.
 
@@ -28,7 +28,7 @@ A one-line pitch from an issue, a voice note, or a message. Messy is fine.
 
 - [Product](../roles/product.md) writes the brief, the coordinator owns the plan, and the [Builder](../roles/builder.md) owns the code.
 - One spec per worker. Split big specs into slices that can run in parallel without touching the same files.
-- Give each worker only what it needs. Keep holdout scenarios out of its context. Each role runs on its own machine. Hidden tests live only on the QA machine.
+- Give each worker only what it needs. Keep holdout scenarios out of its context. Each role runs on its own machine. Hidden tests stay on the QA machine until the story passes.
 - Prefer a short brief with sharp checks over a long brief with vague goals.
 
 ## Status flow
@@ -39,7 +39,7 @@ The tracker uses the same ones. [Statuses](../flow.md#statuses) says what each o
 
 ## Changing the factory
 
-A change to a factory rule or to this process is itself an idea. Write it with this playbook and [templates/idea.md](../templates/idea.md). Don't add a rule on the fly from a chat or a single run.
+A change to a factory rule or to this process is itself an idea. Write it with this playbook and [templates/story.md](../templates/story.md), including its Process trial section. Don't add a rule on the fly from a chat or a single run.
 
 1. **State the problem it fixes,** and **the measure that should improve.** For example: a QA round goes from about 3 hours to under 1 hour. A process idea without both isn't ready.
 2. **Start it as Trial** for the next 1 to 2 stories. Record Trial in the spec and the tracker. Agents follow a Trial rule during those stories.

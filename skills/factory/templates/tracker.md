@@ -1,6 +1,6 @@
-# Tracker
+# Ideas
 
-Every idea, request, story and decision, and where each one stands. Anyone can read it. During a story, only the coordinator edits it.
+The tracker: every idea, request, story and decision, and where each one stands. Anyone can read it. During a story, only the coordinator edits it.
 
 Never put hidden tests here, or hints about them, because the Builder may read this file.
 
@@ -19,12 +19,12 @@ Approvals and decisions only the owner can make. Remove a line once it's settled
 
 In build order.
 
-| Story | Status | Spec | Pull request | Notes |
-|---|---|---|---|---|
+| Story | Status | File | QA results | Pull request | Notes |
+|---|---|---|---|---|---|
 
 ## Ideas
 
-One line each, before there's a spec. Move a line to Stories when its spec is started.
+One line each, before there's a story. Move a line to Stories when its story is started.
 
 | Idea | Status | Why | Added |
 |---|---|---|---|
