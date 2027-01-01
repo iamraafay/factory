@@ -3,7 +3,7 @@ name: factory
 description: Take a software change from idea to verified build with three separate agents, Product, QA and Builder, and the owner's approval at set points. Use when asked to use the factory, to plan, build or verify a story with it, to act as one of its roles, or to set it up in a project.
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.7.2"
 ---
 
 # Factory
@@ -81,7 +81,7 @@ Either way, keep the old results page as it is, and give each new story its own 
 
 ### Adding CI to a project from an earlier version
 
-Before v0.8.0, the factory didn't say when CI runs. Let a story that is `building` or `testing` finish first. Then set CI up as in step 3 above. The tests already on the main branch are locked from then on. If there are screens but no approved screenshots, take the first set from the main branch and ask the owner to approve it.
+Before v0.7.2, the factory didn't say when CI runs. Let a story that is `building` or `testing` finish first. Then set CI up as in step 3 above. The tests already on the main branch are locked from then on. If there are screens but no approved screenshots, take the first set from the main branch and ask the owner to approve it.
 
 ### Moving to full plans from an earlier version
 

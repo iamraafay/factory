@@ -49,7 +49,7 @@ The story is committed before building starts. QA's results and test plans are s
 The factory comes as an agent skill, for any kind of software and any coding agent that supports skills. In your project, run:
 
 ```bash
-npx skills add iamraafay/factory@v0.8.0
+npx skills add iamraafay/factory@v0.7.2
 ```
 
 Commit the files it adds, then tell your agent: "Use the factory for this story." Agents without skill support can read the same files, starting with `SKILL.md`.
