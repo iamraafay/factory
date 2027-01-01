@@ -24,7 +24,7 @@ flowchart LR
 4. **Shift-Left** — every correction to an agent is encoded as a type, lint, CI check, or verification skill. See [skills/factory/playbooks/shift-left.md](skills/factory/playbooks/shift-left.md).
 5. **Ship Log & Demo** — merged, verified work becomes a dated entry and an X-ready demo. See [skills/factory/playbooks/ship-log.md](skills/factory/playbooks/ship-log.md).
 
-Three separate agents run the loop: Product, QA and Builder, each on its own machine. Who hands what to whom, and where the owner approves, is in [skills/factory/flow.md](skills/factory/flow.md). QA writes a full test plan for each story. For each build it runs only the cases the change could affect, gives a reason for everything it skips, and stops the round on the first failing test case. A full regression runs every case before each release, and after a merge that touches the core code or whose effect QA can't tell.
+Three separate agents run the loop: Product, QA and Builder, each on its own machine. Who hands what to whom, and where the owner approves, is in [skills/factory/flow.md](skills/factory/flow.md). QA writes a full test plan for each story. For each build it runs only the cases the change could affect, gives a reason for everything it skips, and stops the round on the first failing test case. CI runs the unit and screenshot tests first, and sends any failure back to the Builder before QA sees the build. A full regression runs every case before each release, and after a merge that touches the core code or whose effect QA can't tell.
 
 Rule zero: fix the loop before you automate it. Autonomous triggers come only after the loop has verified its own output on 1–2 real projects.
 
@@ -49,7 +49,7 @@ The story is committed before building starts. QA's results and test plans are s
 The factory comes as an agent skill, for any kind of software and any coding agent that supports skills. In your project, run:
 
 ```bash
-npx skills add iamraafay/factory@v0.7.1
+npx skills add iamraafay/factory@v0.8.0
 ```
 
 Commit the files it adds, then tell your agent: "Use the factory for this story." Agents without skill support can read the same files, starting with `SKILL.md`.
@@ -72,7 +72,8 @@ Commit the files it adds, then tell your agent: "Use the factory for this story.
 │   ├── 004-faster-qa-rounds-and-process-trials.md  # Trial: faster QA rounds, and a gate on new factory rules
 │   ├── 005-commit-attribution.md  # commits name only the project owner
 │   ├── 006-process-folder.md  # ideas, stories and QA results in one folder
-│   └── 007-focused-qa-runs.md  # Trial: a full test plan per story, and a run plan per build
+│   ├── 007-focused-qa-runs.md  # Trial: a full test plan per story, and a run plan per build
+│   └── 008-ci-before-qa.md    # Trial: unit and screenshot tests pass before QA starts
 ├── runner/                   # Holdout Verify Runner CLI + GitHub Action (HTTP/CLI)
 ├── runner-ios/               # Holdout Verify Runner for Swift & iOS Simulator (XCUITest)
 ├── docs/
@@ -132,6 +133,7 @@ pass/fail results. Full steps: [docs/holdout-secrets.md](docs/holdout-secrets.md
 | 005 | [commit-attribution](ideas/005-commit-attribution.md) | Adopted | Hygiene rule, owner requirement. Every commit, merge, tag, and pull request is attributed only to the project owner |
 | 006 | [process-folder](ideas/006-process-folder.md) | Adopted | Owner requirement. Every project keeps its ideas, stories and QA results in one `process/` folder in its own repo |
 | 007 | [focused-qa-runs](ideas/007-focused-qa-runs.md) | Trial | Second Trial: a full test plan for each story that stays intact, and a run plan for each build with a reason for every skip. Full regressions before every release and after core changes. Measure: fewer cases run on builds, and no wrong skips |
+| 008 | [ci-before-qa](ideas/008-ci-before-qa.md) | Trial | Third Trial: unit and screenshot tests on every push, and any failure goes to the Builder before QA starts. CI has its own simulator, and none are deleted. Measure: QA starts only on builds that passed CI, and nobody later finds a break a locked test should have caught |
 | — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Released | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
 
 Have an idea? Open an issue with the **New Idea** form.

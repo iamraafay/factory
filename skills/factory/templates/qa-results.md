@@ -10,6 +10,7 @@ QA saves this file once the story passes. The Builder doesn't open it until its 
 Newest round first. Copy this section for each round, and keep the earlier ones.
 
 - **Build tested:** commit, date, and version if it has one
+- **CI on that commit:** passed | the project has no CI
 - **Compared with:** commit, date, and version if it has one
 - **Devices:** (which ones, and whether the owner chose them or the build was treated as universal)
 - **Files changed:** since which build, or "first build"
