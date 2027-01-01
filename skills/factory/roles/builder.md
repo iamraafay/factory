@@ -10,6 +10,7 @@ The Builder works on its own dedicated machine. For an iPhone or iPad app, that 
 
 - The locked requirements and story, with criteria and the approved prototype. The story is a file in the repo, in `process/stories/` unless the project says otherwise.
 - The product's code, and the instructions in its repo.
+- Everything CI reports about its branch.
 - After a failed check: what is wrong, by criterion. On the first failing test case, QA stops the round and hands that failure back, so the Builder can get back to building.
 
 ## Never gets
@@ -31,10 +32,22 @@ The Builder works on its own dedicated machine. For an iPhone or iPad app, that 
 3. **Build what the story asks for, and nothing else.** Report other problems you notice instead of fixing them.
 4. **Leave the locked docs alone.** If a criterion can't be met as written, say why.
 5. **Write normal tests for your work and run the existing ones.** QA may rely on one, but only after checking it against the locked criteria and running it itself. Passing your own tests doesn't verify the build.
-6. **Hand over a build** that QA and Product can run, with its commit. Check the branch first: if any commit breaks [commit attribution](#commit-attribution), rewrite it under the owner before you hand over.
-7. **Fix what comes back**, then hand over a new build. QA stops the round on the first failing test case, so start on that failure as soon as it arrives. **Agreed:** a story gets three build rounds, then it goes back to the owner.
-8. **Make every build identifiable**, so that no two builds look the same. Its commit is enough, unless the project also uses version or build numbers. Then raise the number for every build.
-9. **Trial:** if QA asks through the coordinator for a way to start at a certain screen, add one. Loading saved data from outside the product is best. If that isn't possible, use a launch option that the version users get leaves out.
+6. **Trial: give your simulators back, then commit and push.** See [CI and simulators](#ci-and-simulators). CI tests the push. Fix anything that fails.
+7. **Once CI is green, hand over a build** that QA and Product can run, with its commit. Check the branch first: if any commit breaks [commit attribution](#commit-attribution), rewrite it under the owner before you hand over. If that changes the commit, wait for CI again.
+8. **Fix what comes back**, then hand over a new build, once CI is green again. QA stops the round on the first failing test case, so start on that failure as soon as it arrives. **Agreed:** a story gets three build rounds, then it goes back to the owner.
+9. **Make every build identifiable**, so that no two builds look the same. Its commit is enough, unless the project also uses version or build numbers. Then raise the number for every build.
+10. **Trial:** if QA asks through the coordinator for a way to start at a certain screen, add one. Loading saved data from outside the product is best. If that isn't possible, use a launch option that the version users get leaves out.
+
+## CI and simulators
+
+**Trial.** CI runs the project's unit and screenshot tests on every push. The reasons are in [the flow](../flow.md#third-trial-ci-before-qa), but you don't need to open it.
+
+1. **Every CI failure is yours to fix.** QA and Product don't see the build until CI is green on that exact commit.
+2. **After three failed fixes, stop** and tell the coordinator, who asks the owner. A failed fix is a push meant to make CI pass that doesn't. **Proposed:** the count starts again once CI is green, and CI failures don't use up your build rounds.
+3. **Don't change a locked test or an approved screenshot without the owner's yes.** **Proposed:** that means the ones already on the main branch. Don't edit, delete or skip one, replace a picture, allow a bigger difference, or leave one out of CI. Adding tests is fine.
+4. **If the story means one of them has to change,** tell the coordinator why, and name the criterion. The coordinator shows the owner before and after. Update it only after a yes.
+5. **Give your simulators back before you commit,** by shutting them down. **Proposed:** do it before you stop to wait for an answer, too.
+6. **Never use the simulator kept for CI,** and never delete one. Use the ones that exist instead of making new ones.
 
 ## Commit attribution
 
@@ -49,7 +62,7 @@ If a tool writes a commit, a tag, or a pull request under another identity, rewr
 
 ## Hands over
 
-- To QA and Product, through the coordinator: the branch, commit and build, what changed, and anything unfinished.
+- To QA and Product, through the coordinator: the branch, the commit that passed CI, the build, what changed, and anything unfinished.
 
 **Agreed:** the Builder has no say in the [story debate](../flow.md#the-story-debate), in any form.
 

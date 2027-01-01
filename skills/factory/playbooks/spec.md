@@ -48,7 +48,7 @@ A change to a factory rule or to this process is itself an idea. Write it with t
 5. **At most 1 to 2 process changes per story,** so the process isn't rewritten mid-build. If a story is already `building` or `testing`, wait until that story is done, unless the owner says otherwise.
 6. **Once a month, prune.** Review all rules, merge overlapping ones, and remove any that weren't followed or didn't help. Record what was merged or removed, and why.
 
-The first Trial is the [faster QA rounds](../flow.md#first-trial-faster-qa-rounds): dedicated machines, stopping at the first failure, and parallel simulators. Measure: a QA round goes from about 3 hours to under 1 hour. The second is [focused QA runs](../flow.md#second-trial-focused-qa-runs): a full test plan for each story, and a run plan for each build. Measure: fewer cases run on builds, and no wrong skips found by the next full regression.
+The first Trial is the [faster QA rounds](../flow.md#first-trial-faster-qa-rounds): dedicated machines, stopping at the first failure, and parallel simulators. Measure: a QA round goes from about 3 hours to under 1 hour. The second is [focused QA runs](../flow.md#second-trial-focused-qa-runs): a full test plan for each story, and a run plan for each build. Measure: fewer cases run on builds, and no wrong skips found by the next full regression. The third is [CI before QA](../flow.md#third-trial-ci-before-qa): unit and screenshot tests on every push, before QA sees the build. Measure: QA starts only on builds that passed CI, and nobody later finds a break that a locked test should have caught.
 
 ## Anti-patterns
 

@@ -17,7 +17,7 @@ The runners are in the [factory repository](https://github.com/iamraafay/factory
 3. Add a workflow that checks out the project with `fetch-depth: 0`, installs Node and the project's own dependencies, then runs:
 
 ```yaml
-- uses: iamraafay/factory/runner@v0.7.1
+- uses: iamraafay/factory/runner@v0.8.0
   with:
     target: .
     scenarios-b64: ${{ secrets.HOLDOUT_SCENARIOS_B64 }}
@@ -29,7 +29,7 @@ Browser tests also need this step before it:
 - run: npx --yes playwright@1.66.1 install --with-deps chromium
 ```
 
-For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.7.1` on QA's own Mac, with the secret `HOLDOUT_IOS_SCENARIOS_B64`. Roles never share that machine or a simulator.
+For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.8.0` on QA's own Mac, with the secret `HOLDOUT_IOS_SCENARIOS_B64`. Roles never share that machine or a simulator. The runner erases the simulator it used, and doesn't delete it. Never point it at [the one kept for CI](flow.md#simulators).
 
 Always name a version, never `main`, so the checks change only when the project chooses to update.
 
@@ -38,7 +38,7 @@ Always name a version, never `main`, so the checks change only when the project 
 Check out the factory at the same version, outside the project, and run the command:
 
 ```bash
-git clone --depth 1 --branch v0.7.1 https://github.com/iamraafay/factory.git ~/factory
+git clone --depth 1 --branch v0.8.0 https://github.com/iamraafay/factory.git ~/factory
 npm ci --prefix ~/factory/runner
 npm run build --prefix ~/factory/runner
 node ~/factory/runner/dist/cli.js run --target . --scenarios ~/holdout-scenarios
@@ -47,6 +47,8 @@ node ~/factory/runner/dist/cli.js run --target . --scenarios ~/holdout-scenarios
 It exits with `0` only if every scenario passed. Pull request comments work only on GitHub.
 
 ## On a pull request
+
+[CI](flow.md#third-trial-ci-before-qa) runs the project's own tests first. Make the runner's job wait for them, such as with `needs` in GitHub Actions, so no hidden tests run on a build that is going back to the Builder anyway.
 
 QA picks [the cases the change could affect](roles/qa.md#the-run-plan).
 
@@ -84,6 +86,6 @@ git push --quiet --force origin "$commit:refs/tags/last-full-run"
 
 ## Full guides
 
-- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.7.1/runner/README.md)
-- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.7.1/docs/holdout-secrets.md)
-- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.7.1/docs/holdout-ios.md)
+- [Settings, scenario format and commands](https://github.com/iamraafay/factory/blob/v0.8.0/runner/README.md)
+- [Hidden tests as a secret](https://github.com/iamraafay/factory/blob/v0.8.0/docs/holdout-secrets.md)
+- [iPhone and iPad apps](https://github.com/iamraafay/factory/blob/v0.8.0/docs/holdout-ios.md)

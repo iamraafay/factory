@@ -43,6 +43,8 @@ If you commit specs, prototypes, or locked docs, follow [commit attribution](../
 
 ## When there is a build
 
+**Trial:** start once [CI](../flow.md#third-trial-ci-before-qa) is green on that commit, and shut down any simulator you used when you're done. Never use the one kept for CI, and never delete one.
+
 Try it on Product's own machine and answer one question: is this what the owner meant? Judge separately from QA. A build can pass every test and still miss the point. QA tests what each build could have changed, and a [full regression](../flow.md#full-regressions) covers everything before a release. The owner decides what ships.
 
 If the answer is no, say what is wrong in terms of what a user sees.

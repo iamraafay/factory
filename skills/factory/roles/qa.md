@@ -4,10 +4,11 @@ Make sure the criteria can be tested before anything is built, then find out whe
 
 QA runs on its own dedicated machine. For an iPhone or iPad app, that is its own cloud Mac. It never shares that machine or a simulator with the Builder or Product. Hidden tests stay here until the story passes.
 
-Two sets of rules in this file are on Trial. Follow both for the next 1 to 2 stories:
+Three sets of rules in this file are on Trial. Follow them for the next 1 to 2 stories:
 
 - [Faster QA rounds](../flow.md#first-trial-faster-qa-rounds): separate machines, stopping at the first failure, and parallel simulators.
 - [Focused QA runs](../flow.md#second-trial-focused-qa-runs): a [full plan](#the-full-plan) for each story, and a [run plan](#the-run-plan) for each build.
+- [CI before QA](../flow.md#third-trial-ci-before-qa): start only on a build that passed CI, and give simulators back when you're done.
 
 What needs testing decides how long a run is. Never drop a case to save time.
 
@@ -91,11 +92,14 @@ For example, a story renames the "Replay" button to "Replay with Plus":
 1. **Start at the screen you're testing.** Load saved data or use a launch option, such as a finished game to test what opens after it. Go through the steps before that screen only in a case about those steps.
 2. **If there's no way to start there, ask for one before the build,** through the coordinator. Say which screen, not why. Saved data loaded from outside the product is best, because it works on a release build too. It must not add anything to the version users get.
 3. **Try a new test once on its own** before running it with the others, so a mistake in the test doesn't cost a round.
-4. **Script any test you expect to repeat.** A script uses little or no AI usage. An agent that works through the product and reads screenshots uses a lot, so keep that for what a script can't judge.
+4. **Trial: decide yourself how to use your simulators,** including when to erase their data. Never use the one kept for CI, and never delete one. Shut yours down when you're done. **Proposed:** shut them down before you stop to wait for an answer, too.
+5. **Script any test you expect to repeat.** A script uses little or no AI usage. An agent that works through the product and reads screenshots uses a lot, so keep that for what a script can't judge.
 
 ## When there is a build
 
-1. **Proposed: check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator.
+**Trial:** start once CI is green on that exact commit. If it isn't, the build goes back to the Builder, and it doesn't count as a round.
+
+1. **Proposed: check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator. Do the same if a [locked test or approved screenshot](../flow.md#locked-tests-and-approved-screenshots) changed without the owner's yes.
 2. **Write [the run plan](#the-run-plan), then run it.** Compare with the results recorded for the baseline.
 3. **On its own machine, run independent test cases on several simulators at once.** Start with 2 to 3, and adjust if boots or screenshots hang.
 4. **On the first failing test case, stop the round right away** and hand the failure back to the Builder through the coordinator, so the Builder can get back to building. Don't keep running the remaining cases. Use wording safe to share, with no hidden test details: what is wrong, by criterion, never how it was found.
@@ -137,6 +141,7 @@ Each story has **one results file**, in [`process/qa-results/`](../process.md), 
 Commits follow [commit attribution](../flow.md#commit-attribution). Each round shows:
 
 - the build tested and the build it was compared with: commit and date, and version if it has one
+- that CI passed on the commit tested
 - the devices it was tested on, and whether the owner chose them or the build was treated as universal
 - the run plan: which cases ran, and which were skipped, each with the reason and the last build it passed on
 - a result for each criterion, naming the device where it differs between them

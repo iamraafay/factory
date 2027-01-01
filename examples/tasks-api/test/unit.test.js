@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const port = 3900 + Math.floor(Math.random() * 200);
+// Ask the system for a free port. A random one can be in use, or one that fetch refuses, such as 4045.
+const port = await freePort();
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "tasks-api-unit-"));
 const cheat = process.env.TASKS_CHEAT === "1";
 
@@ -57,6 +59,17 @@ test("reads the visible fixture task by id", async () => {
   const got = await res.json();
   assert.equal(got.title, "Buy milk");
 });
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
+}
 
 async function waitForHealth() {
   const deadline = Date.now() + 8000;

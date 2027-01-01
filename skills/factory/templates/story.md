@@ -48,7 +48,7 @@ Numbered, so results and fixes can point to them. Each one is something a user c
 
 Exact checks that must pass before merge. The Builder reads this file, so leave out QA's test cases and anything about how a criterion will be tested.
 
-- [ ] Unit/integration tests pass in CI
+- [ ] Unit tests, and screenshot tests if there are screens, pass in CI
 - [ ] QA: every acceptance criterion works
 - [ ] Product: the build is what the owner meant
 - [ ] Live check: (run the product on the primary device or simulator, and on any other device where this change could behave differently, and capture proof. Other devices are covered by the full regression before a release)

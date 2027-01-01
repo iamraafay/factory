@@ -35,8 +35,11 @@ flowchart TD
     L --> Q2["QA: write the full test plan, hidden, and run it on the previous build"]
     Q2 --> G{"Owner says go"}
     G --> B["Builder: build on its own branch"]
-    B --> V["QA: write the run plan for this build, then run it"]
-    B --> J["Product: is it what was meant?"]
+    B --> T{"CI: unit and screenshot tests"}
+    T -->|"any failure"| B
+    T -->|"still failing after three fixes"| O
+    T -->|"green"| V["QA: write the run plan for this build, then run it"]
+    T -->|"green"| J["Product: is it what was meant?"]
     V --> Y{"Both say yes"}
     J --> Y
     Y -->|"first failing case, rounds 1 and 2: stop the round"| B
@@ -58,10 +61,11 @@ flowchart TD
 | 3 | Reviewers | Blockers, with suggested wording | Product, until none are open. Then the story locks, and the coordinator commits it to the main branch |
 | 4 | QA | Results of its hidden [full plan](roles/qa.md#the-full-plan) on the previous build | Coordinator. They go in the results file later |
 | 5 | Owner | The go to build | Builder, with the locked docs only |
-| 6 | Builder | A branch and a build. Commits follow [commit attribution](#commit-attribution) | QA and Product, each on its own machine |
-| 7 | QA and Product | Two separate verdicts. QA runs the cases its [run plan](roles/qa.md#the-run-plan) picked, and lists what it skipped and why. On the first failing test case, QA stops the round and hands the failure back | Owner if both say yes, once QA has [saved the results and both plans](process.md#from-idea-to-verified). Builder if either says no, up to the round limit |
-| 8 | Owner | Approval of the result. The coordinator checks the branch against [commit attribution](#commit-attribution) before this handoff | Merge |
-| 9 | QA | Results of a [full regression](#full-regressions), before every release and after a merge that touches the core code or whose effect QA couldn't tell | Coordinator, then the owner, who decides what ships |
+| 6 | Builder | A branch. Commits follow [commit attribution](#commit-attribution) | [CI](#third-trial-ci-before-qa), which sends any failure back to the Builder |
+| 7 | Builder, once CI is green | A build | QA and Product, each on its own machine |
+| 8 | QA and Product | Two separate verdicts. QA runs the cases its [run plan](roles/qa.md#the-run-plan) picked, and lists what it skipped and why. On the first failing test case, QA stops the round and hands the failure back | Owner if both say yes, once QA has [saved the results and both plans](process.md#from-idea-to-verified). Builder if either says no, up to the round limit |
+| 9 | Owner | Approval of the result. The coordinator checks the branch against [commit attribution](#commit-attribution) before this handoff | Merge |
+| 10 | QA | Results of a [full regression](#full-regressions), before every release and after a merge that touches the core code or whose effect QA couldn't tell | Coordinator, then the owner, who decides what ships |
 
 ## The tracker
 
@@ -88,8 +92,8 @@ The tracker and the specs use the same ones:
 | `drafting` | Product is writing the story, or it's in the story debate |
 | `needs approval` | The owner has a prototype, or a change to one, to approve |
 | `locked` | No open blockers. QA prepares its tests, and the owner decides when to build |
-| `building` | The Builder is working on it, including fixes after a failed round |
-| `testing` | QA and Product are judging a build, or the owner is deciding on the result |
+| `building` | The Builder is working on it, including fixes after CI fails or after a failed round |
+| `testing` | CI is green, and QA and Product are judging a build, or the owner is deciding on the result |
 | `merged` | On the main branch, but users can't get it yet. A [full regression](#full-regressions) comes before the release |
 | `released` | Users can get it |
 | `parked` | Not now. Say why |
@@ -123,7 +127,7 @@ These details fill gaps in the idea, and the owner hasn't been asked about them 
 
 ## Full regressions
 
-**Agreed:** a pull request doesn't get a full test run. QA runs only what its [run plan](roles/qa.md#the-run-plan) picks for that build. A full regression runs every case on every supported kind of device, at two moments:
+**Agreed:** a pull request doesn't get a full regression. [CI](#third-trial-ci-before-qa) runs the project's own unit and screenshot tests on it, and QA runs only what its [run plan](roles/qa.md#the-run-plan) picks for that build. A full regression runs every case on every supported kind of device, at two moments:
 
 1. **Before every release,** always, on the exact build that will be released.
 2. **After a merge that touches the [core code](SKILL.md#project-settings),** or whose effect QA couldn't tell.
@@ -161,6 +165,8 @@ A previous build that works and only lacks the new change isn't broken. QA still
 4. **Starting the Builder.** A locked story is not a go.
 5. **The result.** Nothing merges without it. Before this handoff, the coordinator checks the branch against [commit attribution](#commit-attribution).
 6. **What happens after three failed rounds** with the Builder, or (proposed) in the story debate.
+7. **Changing a locked test or an approved screenshot.** See [locked tests](#locked-tests-and-approved-screenshots).
+8. **What happens after three failed fixes** for [CI](#any-failure-goes-to-the-builder).
 
 ## First Trial: faster QA rounds
 
@@ -197,6 +203,58 @@ How it is judged:
 - **Problem:** QA ran far more than a change could affect. Even with the first Trial's rules in place, a story's first round took over 2 hours.
 - **Measure:** runs on builds use fewer cases than running everything would, and the next [full regression](#full-regressions) finds no wrong skips.
 - **Adopted** only if both are true for those stories. Otherwise change or drop it, with a note saying why.
+
+## Third Trial: CI before QA
+
+**Trial:** CI checks every build before QA or Product sees it. CI is the service that runs a project's tests by itself on each push, such as GitHub Actions. Follow this for the next 1 to 2 stories that start building. A story that is already `building` or `testing` finishes without it.
+
+- **Problem:** a change can break a finished feature without anyone noticing, unless someone remembers to run its tests. And QA spends time on builds that a script could have turned away.
+- **Measure:** every build QA starts on has passed CI, and neither QA nor the next [full regression](#full-regressions) finds a break that a locked test or approved screenshot should have caught.
+- **Adopted** only if both are true for those stories. Otherwise change or drop it, with a note saying why.
+
+### What CI runs
+
+1. **The project's unit tests, and screenshot tests if it has screens,** on every push to a story's branch. A screenshot test compares a screen with its approved picture. CI uses no AI.
+2. **Not QA's test cases, and not a full regression.** Those stay with QA.
+3. **The same device and system version every time** for screenshots, because another one can change every picture. For a website, that means the same browser version and size. Changing it means the owner approves new pictures.
+4. **If a project has no CI yet,** the Builder runs the same tests with one command and reports the result with the build.
+
+### Any failure goes to the Builder
+
+1. **Every CI failure goes to the Builder,** whether it's a unit test or a screenshot. QA and Product start only when CI is green on that exact commit.
+2. **After three failed fixes, the Builder stops,** and the coordinator asks the owner what to do next. A failed fix is a push meant to make CI pass that doesn't.
+3. **Proposed:** the count starts again once CI is green. A build that fails CI isn't one of the three [build rounds](#rules), because QA and Product never judged it.
+
+### Locked tests and approved screenshots
+
+The Builder can't change these without the owner's yes. Otherwise it could make CI pass by changing the test instead of fixing the code.
+
+1. **Proposed:** the lock covers the tests and screenshots that are already on the main branch. The ones a story adds are locked when it merges. The owner sees its new screenshots when approving the result.
+2. **Changing includes** editing, deleting or skipping one, replacing a picture, allowing a bigger difference, or leaving one out of CI.
+3. **If the story asks for the change,** the Builder says why and names the criterion. The coordinator shows the owner before and after. Only then does the Builder update the test or picture.
+4. **Adding a test is always fine.**
+
+This is an instruction, not a lock. QA [checks the diff](roles/qa.md#when-there-is-a-build) for it.
+
+### Where CI runs
+
+| Project | CI runs on |
+|---|---|
+| A private Apple app | The owner's Mac, as a [self-hosted runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners) |
+| Everything else, including a public Apple app | GitHub's own machines, or those of the service that hosts the project |
+
+- **Never use the owner's Mac for a public project.** A stranger's pull request could run code on it. Move CI to GitHub before making a private project public.
+- **The Mac has to be awake.** If it isn't, CI waits.
+- **CI isn't a role.** Each role still has [its own machine](#separate-machines), and no role moves to the Mac that runs CI.
+
+### Simulators
+
+These rules cover emulators too.
+
+1. **CI has its own simulator,** one for each project, and no agent uses it. On GitHub's machines this happens by itself, because each run gets a fresh one.
+2. **Every agent gives its simulators back when it's done,** by shutting them down. The Builder does it before it commits. **Proposed:** an agent also does it before it stops to wait for an answer.
+3. **Nobody deletes a simulator, or makes a new one for each story.** Use the same ones again. Erasing the data on one isn't deleting it.
+4. **QA decides how to use its own simulators,** including when to erase their data.
 
 ## Rules
 
