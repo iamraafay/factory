@@ -28,7 +28,7 @@ Two projects need an iPhone. Each uses one the owner made, and the list of simul
 
 - Agents never create a simulator, in any project. Only the owner does.
 - Every project asks [Hallkeeper](https://github.com/iamraafay/hallkeeper) for the simulator it needs, and uses the one it gets.
-- Where Hallkeeper can't hand them out, which is everywhere for now, agents use only existing simulators the owner has allowed for the project. If none fits, they ask.
+- Without Hallkeeper 0.2.0 or later, and for emulators, agents use only existing simulators the owner has allowed for the project. If none fits, they ask.
 
 ## What stays the same
 
@@ -39,7 +39,7 @@ Two projects need an iPhone. Each uses one the owner made, and the list of simul
 ## Acceptance criteria
 
 1. Every role's file says not to create a simulator, and where to get one.
-2. The rules say what to do before Hallkeeper can hand out simulators, and where it isn't installed.
+2. The rules say what to do where Hallkeeper isn't installed, is closed, or has no simulator that fits.
 3. Nothing in the skill tells an agent to make or pick one itself.
 4. The project settings have a place for the simulators the owner has allowed.
 

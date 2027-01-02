@@ -46,10 +46,10 @@ The Builder works on its own dedicated machine. For an iPhone or iPad app, that 
 2. **After three failed fixes, stop** and tell the coordinator, who asks the owner. A failed fix is a push meant to make CI pass that doesn't. **Proposed:** the count starts again once CI is green, and CI failures don't use up your build rounds.
 3. **Don't change a locked test or an approved screenshot without the owner's yes.** **Proposed:** that means the ones already on the main branch. Don't edit, delete or skip one, replace a picture, allow a bigger difference, or leave one out of CI. Adding tests is fine.
 4. **If the story means one of them has to change,** tell the coordinator why, and name the criterion. The coordinator shows the owner before and after. Update it only after a yes.
-5. **Give your simulators back before you commit.** End your Hallkeeper turn, or shut them down where it can't hand them out. **Proposed:** do it before you stop to wait for an answer, too.
+5. **Give your simulators back before you commit.** End your Hallkeeper turn, or shut them down if there's no Hallkeeper. **Proposed:** do it before you stop to wait for an answer, too.
 6. **Adopted,** owner requirement: **never create or delete a simulator,** and never use the one kept for CI. Turn off parallel testing in Xcode, because it makes copies.
-   - **Ask Hallkeeper for a turn before you use a simulator or build with Xcode.** Use exactly the simulator it gives you. `hallkeeper help` has the commands. If there's a wait, wait. If it's closed, tell the coordinator, who asks the owner to open it.
-   - **Where Hallkeeper can't hand them out,** which is everywhere for now, use only the simulators listed in the project's settings. If none is listed, none fits, or the one you need is in use, ask the coordinator.
+   - **Ask Hallkeeper for a turn before you use a simulator or build with Xcode.** Use exactly the simulator it gives you. [Its README](https://github.com/iamraafay/hallkeeper#for-agents) has the command. If there's a wait, wait. If it's closed or has no simulator that fits, tell the coordinator, who asks the owner.
+   - **If the machine has no Hallkeeper 0.2.0 or later,** and always for emulators, use only the simulators listed in the project's settings. If none is listed, none fits, or the one you need is in use, ask the coordinator.
 
 ## Commit attribution
 
