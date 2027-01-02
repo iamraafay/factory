@@ -3,7 +3,7 @@ name: factory
 description: Take a software change from idea to verified build with three separate agents, Product, QA and Builder, and the owner's approval at set points. Use when asked to use the factory, to plan, build or verify a story with it, to act as one of its roles, or to set it up in a project.
 license: MIT
 metadata:
-  version: "0.7.2"
+  version: "0.7.3"
 ---
 
 # Factory
@@ -51,7 +51,7 @@ A project can change these defaults in its agent instructions file, such as `AGE
 | Primary device | One typical device or simulator. QA tests each build on this one, and adds another only where the change could behave differently. See [the run plan](roles/qa.md#the-run-plan) |
 | Core code | The code nearly everything depends on, such as the main logic and how data is saved. QA suggests the list of files. A merge that touches them needs a [full regression](flow.md#full-regressions) |
 | CI | On every push to a story's branch: unit tests, and screenshot tests if the project has screens. A private Apple app uses the owner's Mac. Everything else uses GitHub. See [CI before QA](flow.md#third-trial-ci-before-qa) |
-| Simulators | None until the owner allows some. List them by name. Agents use only these where [Hallkeeper](flow.md#simulators) can't hand them out, and never create one |
+| Simulators | None until the owner allows some. List them by name. Agents use only these where there is no [Hallkeeper](flow.md#simulators), and never create one |
 | CI simulator | One for each project, such as an iPhone with a fixed iOS version. The owner chooses it from the ones that exist, and only CI uses it. List it here so agents know to leave it alone |
 | Role machines | Builder, QA and Product each have their own. For iOS, each has its own cloud Mac. Roles never share a machine or a simulator |
 | How to build, test and run it | What the project's README or agent instructions say |

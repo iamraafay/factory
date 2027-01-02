@@ -256,11 +256,13 @@ Rules 4 to 6 under [Simulators](#simulators) are part of this Trial.
 These rules cover emulators too. Rules 1 to 3 are **Adopted**, with the reason `owner requirement`. Rules 4 to 6 are on **Trial** with [CI before QA](#third-trial-ci-before-qa).
 
 1. **Agents never create a simulator,** in any project, and never delete one. Only the owner does. Erasing the data on one isn't deleting it. Copies count as creating: Xcode makes them when it runs tests in parallel, so turn that off with `-parallel-testing-enabled NO`.
-2. **Ask [Hallkeeper](https://github.com/iamraafay/hallkeeper) for a turn before you use a simulator or build with Xcode,** and use exactly the simulator it gives you. Hallkeeper is a Mac app that makes agents take turns. `hallkeeper help` and its README have the commands. This goes for every project and every role, and for CI on the owner's Mac. If there's a wait, wait. If Hallkeeper is closed, ask the owner to open it. Don't go around it.
-3. **Where Hallkeeper can't hand them out,** use only the existing simulators the owner has allowed for the project, listed in its [settings](SKILL.md#project-settings). That is every project for now, because Hallkeeper's turns are still being built. Later it's any machine without Hallkeeper, and emulators. If none is listed, none fits, or the one you need is in use, ask the owner through the coordinator. Never pick another one yourself.
+2. **Ask [Hallkeeper](https://github.com/iamraafay/hallkeeper) for a turn before you use a simulator or build with Xcode,** and use exactly the simulator it gives you. Hallkeeper is a Mac app that makes agents take turns. [Its README](https://github.com/iamraafay/hallkeeper#for-agents) has the command, which is inside the app. This goes for every project and every role, and for CI on the owner's Mac. If there's a wait, wait. If Hallkeeper is closed, ask the owner to open it. If its list is empty or has nothing that fits, ask the owner to add a simulator. Don't go around it.
+3. **Without Hallkeeper,** which means a machine that doesn't have version 0.2.0 or later, and always for emulators, use only the existing simulators the owner has allowed for the project, listed in its [settings](SKILL.md#project-settings). If none is listed, none fits, or the one you need is in use, ask the owner through the coordinator. Never pick another one yourself.
 4. **CI has its own simulator,** one for each project, and no agent uses it. The owner chooses it. On GitHub's machines, CI uses one that comes with the machine, so rules 2 and 3 don't apply there.
 5. **Every agent gives its simulators back when it's done.** With Hallkeeper, end your turn. Without it, shut them down. The Builder does it before it commits. **Proposed:** an agent also does it before it stops to wait for an answer.
 6. **QA decides how to use the simulators it was given,** including when to erase their data.
+
+Hallkeeper can also block commands that skip the line. That is off until the owner agrees to it for that project, because it goes in the project's Claude Code settings.
 
 Hallkeeper doesn't change who works where: each role still has [its own machine](#separate-machines).
 
