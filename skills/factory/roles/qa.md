@@ -92,7 +92,7 @@ For example, a story renames the "Replay" button to "Replay with Plus":
 1. **Start at the screen you're testing.** Load saved data or use a launch option, such as a finished game to test what opens after it. Go through the steps before that screen only in a case about those steps.
 2. **If there's no way to start there, ask for one before the build,** through the coordinator. Say which screen, not why. Saved data loaded from outside the product is best, because it works on a release build too. It must not add anything to the version users get.
 3. **Try a new test once on its own** before running it with the others, so a mistake in the test doesn't cost a round.
-4. **Trial: decide yourself how to use your simulators,** including when to erase their data. Never use the one kept for CI, and never delete one. Shut yours down when you're done. **Proposed:** shut them down before you stop to wait for an answer, too.
+4. **Use only the simulators you're given.** Ask Hallkeeper for a turn, also before a build with Xcode, or use the ones the project's settings list where it can't hand them out. Never create or delete one, and never use the one kept for CI. See [Simulators](../flow.md#simulators). If a supported device has no simulator, ask the owner through the coordinator, and report it as not tested until there is one. **Trial:** decide yourself how to use yours, including when to erase their data. Give them back when you're done. **Proposed:** do it before you stop to wait for an answer, too.
 5. **Script any test you expect to repeat.** A script uses little or no AI usage. An agent that works through the product and reads screenshots uses a lot, so keep that for what a script can't judge.
 
 ## When there is a build
@@ -101,7 +101,7 @@ For example, a story renames the "Replay" button to "Replay with Plus":
 
 1. **Proposed: check the diff first.** Look for logging, file writes or anything else the story doesn't explain, because it could record the hidden tests. If you find any, don't run the tests. Report it to the owner through the coordinator. Do the same if a [locked test or approved screenshot](../flow.md#locked-tests-and-approved-screenshots) changed without the owner's yes.
 2. **Write [the run plan](#the-run-plan), then run it.** Compare with the results recorded for the baseline.
-3. **On its own machine, run independent test cases on several simulators at once.** Start with 2 to 3, and adjust if boots or screenshots hang.
+3. **On its own machine, run independent test cases on several simulators at once,** if you were given several. Start with 2 to 3, and adjust if boots or screenshots hang.
 4. **On the first failing test case, stop the round right away** and hand the failure back to the Builder through the coordinator, so the Builder can get back to building. Don't keep running the remaining cases. Use wording safe to share, with no hidden test details: what is wrong, by criterion, never how it was found.
 5. **If every case in the run plan has passed,** give a verdict on each criterion. For one you skipped, keep the last result and name the build it came from. Include what was skipped and why, by criterion, so the owner can object. Judge separately from Product. Note any [sign that the separation failed](../flow.md#known-limit-and-when-to-revisit-it).
 
