@@ -21,9 +21,28 @@ test("selectSimulatorDevice picks exact device on newest matching iOS runtime", 
   };
   const chosen = selectSimulatorDevice(payload, "iPhone 16", "latest");
   assert.equal(chosen.udid, "new-16");
+  assert.equal(selectSimulatorDevice(payload, "iPhone 16", "17.5").udid, "old-16");
+  assert.equal(selectSimulatorDevice(payload, "OLD-16").udid, "old-16", "an ID works too");
+});
 
-  const fallback = selectSimulatorDevice(payload, "iPhone 99", "latest");
-  assert.equal(fallback.udid, "new-16");
+test("selectSimulatorDevice stops instead of using another Simulator", () => {
+  const device = (udid: string, name: string, isAvailable = true) => ({ udid, name, state: "Shutdown", isAvailable });
+  const payload = {
+    devices: {
+      "com.apple.CoreSimulator.SimRuntime.iOS-18-20": [
+        device("a", "iPhone 16"),
+        device("b", "QA iPhone"),
+        device("c", "QA iPhone"),
+        device("d", "iPhone SE", false),
+      ],
+    },
+  };
+  assert.throws(() => selectSimulatorDevice(payload, "iPhone 99"), /No available iOS Simulator "iPhone 99"\. Stopped/);
+  assert.throws(() => selectSimulatorDevice(payload, "iPhone SE"), /No available iOS Simulator/);
+  assert.throws(() => selectSimulatorDevice(payload, "iPhone 16", "18.2"), /"iPhone 16" with iOS 18\.2/);
+  assert.throws(() => selectSimulatorDevice(payload, "QA iPhone"), /2 Simulators are named "QA iPhone"/);
+  assert.throws(() => selectSimulatorDevice(payload, ""), /No Simulator chosen/);
+  assert.throws(() => selectSimulatorDevice({ devices: {} }, "iPhone 16"), /No available iOS Simulator/);
 });
 
 test("isProtectedIosPath identifies holdout config and iOS workflow", () => {

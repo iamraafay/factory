@@ -39,10 +39,8 @@ export function loadIosHoldoutConfigFile(file: string): IosHoldoutConfig {
   if (!raw.project && !raw.workspace) {
     throw new Error("holdout.config.yml requires either 'project' or 'workspace'");
   }
-  const simulatorDevice =
-    typeof raw.simulatorDevice === "string" && raw.simulatorDevice.trim()
-      ? raw.simulatorDevice.trim()
-      : "iPhone 16";
+  // Left empty if it's missing. The run then stops, unless --device names a Simulator.
+  const simulatorDevice = typeof raw.simulatorDevice === "string" ? raw.simulatorDevice.trim() : "";
 
   const accessibilityContract: Record<string, string> | undefined =
     raw.accessibilityContract && typeof raw.accessibilityContract === "object"
