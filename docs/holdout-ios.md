@@ -94,7 +94,7 @@ Other local options:
 | --- | --- | --- |
 | `--config <path>` | `./holdout.config.yml` | Config file; project paths resolve next to it unless you pass `--target <dir>` |
 | `--workspace <path>` | current directory | Repo under test (used for temp-dir isolation and tamper checks) |
-| `--device <name>` / `--os <version>` | from config | Override the Simulator target |
+| `--device <name>` / `--os <version>` | from config | Override the Simulator target. `--device` takes a name or an ID. If it doesn't exist, or two have the same name, the run stops. It never uses another one |
 | `--keep-simulator` | off | Shut the Simulator down but do not erase it |
 | `--report-out <path>` | none | Also write the redacted Markdown report to a file |
 | `--no-comment` | n/a | Never post a PR comment; local runs already skip it |

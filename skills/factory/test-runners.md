@@ -29,7 +29,7 @@ Browser tests also need this step before it:
 - run: npx --yes playwright@1.66.1 install --with-deps chromium
 ```
 
-For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.7.2` on QA's own Mac, with the secret `HOLDOUT_IOS_SCENARIOS_B64`. Roles never share that machine or a simulator. The runner erases the simulator it used, and doesn't delete it. Set `simulatorDevice` to one you were [given](flow.md#simulators), and check that it exists first: if the name isn't found, the runner takes another iPhone and erases that one. Never point it at [the one kept for CI](flow.md#simulators).
+For an iPhone or iPad app, use `iamraafay/factory/runner-ios@v0.7.2` on QA's own Mac, with the secret `HOLDOUT_IOS_SCENARIOS_B64`. Roles never share that machine or a simulator. The runner erases the simulator it used, and doesn't delete it. Set `simulatorDevice` to one you were [given](flow.md#simulators), by name or ID. If it doesn't exist, the runner stops and never takes another one. Never point it at [the one kept for CI](flow.md#simulators).
 
 Always name a version, never `main`, so the checks change only when the project chooses to update.
 

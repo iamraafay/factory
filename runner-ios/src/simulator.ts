@@ -18,50 +18,52 @@ export interface SelectedSimulator {
 }
 
 /**
- * Select the best available iOS Simulator device from `xcrun simctl list devices available -j`.
+ * Find the iOS Simulator the run was told to use, by name or ID, in `xcrun simctl list devices available -j`.
+ * It never falls back to another one, because the run erases the Simulator it used.
  */
 export function selectSimulatorDevice(
   payload: SimctlListPayload,
-  preferredDevice: string,
-  preferredIosVersion?: string,
+  device: string,
+  iosVersion?: string,
 ): SelectedSimulator {
-  const iosRuntimes = Object.entries(payload.devices || {})
+  const wanted = device.trim().toLowerCase();
+  if (!wanted) {
+    throw new Error("No Simulator chosen. Set simulatorDevice in holdout.config.yml, or pass --device");
+  }
+  const version = iosVersion && iosVersion !== "latest" ? iosVersion : null;
+  const matches = Object.entries(payload.devices || {})
     .filter(([runtime]) => runtime.includes("SimRuntime.iOS-"))
-    .sort(([a], [b]) => compareRuntimeVersion(b, a));
+    .filter(([runtime]) => !version || isVersion(runtime, version))
+    .sort(([a], [b]) => compareRuntimeVersion(b, a))
+    .map(([runtime, devices]) => ({
+      runtime,
+      found: devices.filter(
+        (d) => d.isAvailable && (d.name.toLowerCase() === wanted || d.udid.toLowerCase() === wanted),
+      ),
+    }))
+    .find(({ found }) => found.length > 0);
 
-  if (iosRuntimes.length === 0) {
-    throw new Error("No available iOS Simulator runtimes found");
-  }
-
-  const versionNeedle =
-    preferredIosVersion && preferredIosVersion !== "latest"
-      ? preferredIosVersion.replace(/\./g, "-")
-      : null;
-
-  const filteredRuntimes = versionNeedle
-    ? iosRuntimes.filter(([runtime]) => runtime.includes(`iOS-${versionNeedle}`))
-    : iosRuntimes;
-  const searchRuntimes = filteredRuntimes.length > 0 ? filteredRuntimes : iosRuntimes;
-
-  // 1. Exact device name match on newest matching runtime
-  for (const [runtime, devices] of searchRuntimes) {
-    const exact = devices.find(
-      (d) => d.isAvailable && d.name.toLowerCase() === preferredDevice.toLowerCase(),
+  const label = `"${device}"${version ? ` with iOS ${version}` : ""}`;
+  if (!matches) {
+    throw new Error(
+      `No available iOS Simulator ${label}. Stopped without using another one. ` +
+        "Set simulatorDevice and iosVersion, or --device and --os, to one that exists",
     );
-    if (exact) {
-      return { udid: exact.udid, name: exact.name, runtime };
-    }
   }
-
-  // 2. Any available iPhone on newest matching runtime
-  for (const [runtime, devices] of searchRuntimes) {
-    const iphone = devices.find((d) => d.isAvailable && /iPhone/i.test(d.name));
-    if (iphone) {
-      return { udid: iphone.udid, name: iphone.name, runtime };
-    }
+  if (matches.found.length > 1) {
+    throw new Error(
+      `${matches.found.length} Simulators are named ${label}. Stopped without choosing one. ` +
+        "Use the Simulator's ID instead of its name",
+    );
   }
+  const [{ udid, name }] = matches.found;
+  return { udid, name, runtime: matches.runtime };
+}
 
-  throw new Error(`No available iOS Simulator matching "${preferredDevice}" found`);
+/** "18" matches every iOS 18, and "18.2" matches 18.2 and 18.2.1, but not 18.20. */
+function isVersion(runtime: string, version: string): boolean {
+  const installed = runtime.split("SimRuntime.iOS-")[1].split("-");
+  return version.split(".").every((part, index) => installed[index] === part);
 }
 
 function compareRuntimeVersion(a: string, b: string): number {
@@ -79,12 +81,12 @@ function compareRuntimeVersion(a: string, b: string): number {
 }
 
 export async function discoverSimulator(
-  preferredDevice: string,
-  preferredIosVersion?: string,
+  device: string,
+  iosVersion?: string,
 ): Promise<SelectedSimulator> {
   const json = await runCommand("xcrun", ["simctl", "list", "devices", "available", "-j"]);
   const payload = JSON.parse(json.stdout) as SimctlListPayload;
-  return selectSimulatorDevice(payload, preferredDevice, preferredIosVersion);
+  return selectSimulatorDevice(payload, device, iosVersion);
 }
 
 export async function bootSimulator(udid: string): Promise<void> {
