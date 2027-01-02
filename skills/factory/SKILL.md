@@ -3,7 +3,7 @@ name: factory
 description: Take a software change from idea to verified build with three separate agents, Product, QA and Builder, and the owner's approval at set points. Use when asked to use the factory, to plan, build or verify a story with it, to act as one of its roles, or to set it up in a project.
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.7.2"
 ---
 
 # Factory
@@ -51,7 +51,8 @@ A project can change these defaults in its agent instructions file, such as `AGE
 | Primary device | One typical device or simulator. QA tests each build on this one, and adds another only where the change could behave differently. See [the run plan](roles/qa.md#the-run-plan) |
 | Core code | The code nearly everything depends on, such as the main logic and how data is saved. QA suggests the list of files. A merge that touches them needs a [full regression](flow.md#full-regressions) |
 | CI | On every push to a story's branch: unit tests, and screenshot tests if the project has screens. A private Apple app uses the owner's Mac. Everything else uses GitHub. See [CI before QA](flow.md#third-trial-ci-before-qa) |
-| CI simulator | One for each project, such as an iPhone with a fixed iOS version. Only CI uses it. List it here so agents know to leave it alone |
+| Simulators | None until the owner allows some. List them by name. Agents use only these where [Hallkeeper](flow.md#simulators) can't hand them out, and never create one |
+| CI simulator | One for each project, such as an iPhone with a fixed iOS version. The owner chooses it from the ones that exist, and only CI uses it. List it here so agents know to leave it alone |
 | Role machines | Builder, QA and Product each have their own. For iOS, each has its own cloud Mac. Roles never share a machine or a simulator |
 | How to build, test and run it | What the project's README or agent instructions say |
 | How a build is identified | Commit and date. Add a version or build number if the project has one |
@@ -64,9 +65,9 @@ A project can change these defaults in its agent instructions file, such as `AGE
 
 ## Setting it up in a project
 
-1. Ask the owner for any setting you can't find out yourself, including which devices the product supports, which primary device QA should use, which files are its core code, which machine each role runs on, and the name and email to use on every commit, merge commit, and tag. Add the ones that differ to the project's agent instructions.
+1. Ask the owner for any setting you can't find out yourself, including which devices the product supports, which primary device QA should use, which files are its core code, which existing simulators agents may use, which machine each role runs on, and the name and email to use on every commit, merge commit, and tag. Add the ones that differ to the project's agent instructions.
 2. Create the [`process/` folder](process.md), with `IDEAS.md` from [templates/tracker.md](templates/tracker.md). If the project already has specs or a list of ideas, [bring them in](#adding-a-tracker-to-a-project-that-already-has-specs).
-3. Check whether the project has [CI](flow.md#third-trial-ci-before-qa). If not, set it up before the next story starts building: one command that runs the unit and screenshot tests, where it runs, and its own simulator if it needs one. Ask the owner before installing anything on their Mac.
+3. Check whether the project has [CI](flow.md#third-trial-ci-before-qa). If not, set it up before the next story starts building: one command that runs the unit and screenshot tests, where it runs, and which existing simulator the owner keeps for it, if it needs one. Ask the owner before installing anything on their Mac.
 4. Offer a [test runner](test-runners.md) only if one fits the project. The factory works without one.
 5. Tell the owner that the [full regression](flow.md#full-regressions) is what catches anything QA wrongly skipped, and when it runs. If the project has many scripted tests and long gaps between releases, offer the optional [nightly full run](test-runners.md#every-night) too.
 
@@ -81,7 +82,7 @@ Either way, keep the old results page as it is, and give each new story its own 
 
 ### Adding CI to a project from an earlier version
 
-Before v0.8.0, the factory didn't say when CI runs. Let a story that is `building` or `testing` finish first. Then set CI up as in step 3 above. The tests already on the main branch are locked from then on. If there are screens but no approved screenshots, take the first set from the main branch and ask the owner to approve it.
+Before v0.7.2, the factory didn't say when CI runs. Let a story that is `building` or `testing` finish first. Then set CI up as in step 3 above. The tests already on the main branch are locked from then on. If there are screens but no approved screenshots, take the first set from the main branch and ask the owner to approve it.
 
 ### Moving to full plans from an earlier version
 

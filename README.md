@@ -49,7 +49,7 @@ The story is committed before building starts. QA's results and test plans are s
 The factory comes as an agent skill, for any kind of software and any coding agent that supports skills. In your project, run:
 
 ```bash
-npx skills add iamraafay/factory@v0.8.0
+npx skills add iamraafay/factory@v0.7.2
 ```
 
 Commit the files it adds, then tell your agent: "Use the factory for this story." Agents without skill support can read the same files, starting with `SKILL.md`.
@@ -73,7 +73,8 @@ Commit the files it adds, then tell your agent: "Use the factory for this story.
 │   ├── 005-commit-attribution.md  # commits name only the project owner
 │   ├── 006-process-folder.md  # ideas, stories and QA results in one folder
 │   ├── 007-focused-qa-runs.md  # Trial: a full test plan per story, and a run plan per build
-│   └── 008-ci-before-qa.md    # Trial: unit and screenshot tests pass before QA starts
+│   ├── 008-ci-before-qa.md    # Trial: unit and screenshot tests pass before QA starts
+│   └── 009-simulators-from-hallkeeper.md  # agents never create simulators, and ask Hallkeeper for one
 ├── runner/                   # Holdout Verify Runner CLI + GitHub Action (HTTP/CLI)
 ├── runner-ios/               # Holdout Verify Runner for Swift & iOS Simulator (XCUITest)
 ├── docs/
@@ -134,6 +135,7 @@ pass/fail results. Full steps: [docs/holdout-secrets.md](docs/holdout-secrets.md
 | 006 | [process-folder](ideas/006-process-folder.md) | Adopted | Owner requirement. Every project keeps its ideas, stories and QA results in one `process/` folder in its own repo |
 | 007 | [focused-qa-runs](ideas/007-focused-qa-runs.md) | Trial | Second Trial: a full test plan for each story that stays intact, and a run plan for each build with a reason for every skip. Full regressions before every release and after core changes. Measure: fewer cases run on builds, and no wrong skips |
 | 008 | [ci-before-qa](ideas/008-ci-before-qa.md) | Trial | Third Trial: unit and screenshot tests on every push, and any failure goes to the Builder before QA starts. CI has its own simulator, and none are deleted. Measure: QA starts only on builds that passed CI, and nobody later finds a break a locked test should have caught |
+| 009 | [simulators-from-hallkeeper](ideas/009-simulators-from-hallkeeper.md) | Adopted | Owner requirement. Agents never create simulators, in any project. They ask Hallkeeper for one, and until it can hand them out, use only the ones the owner has allowed |
 | — | [apple-craft-skills](https://github.com/iamraafay/apple-craft-skills) | Released | First public open-source skill pack: 4 Apple-native agent skills. Install: `npx skills add iamraafay/apple-craft-skills` |
 
 Have an idea? Open an issue with the **New Idea** form.
